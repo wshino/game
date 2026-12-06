@@ -68,10 +68,13 @@ global.window = {
 global.localStorage.clear();
 
 // Import game module
-import * as game from '../game.js';
+import { gameState } from '../src/core/game-state.js';
+import { ports } from '../src/core/constants.js';
+import { getSeaRoute } from '../src/core/constants.js';
+import { initializeVoyageMap } from '../src/services/voyage-service.js';
+import { updateShipPosition } from '../src/services/voyage-service.js';
 
 test('港に正しい座標が定義されている', () => {
-    const ports = game.ports;
 
     // すべての港に座標が存在することを確認
     assert.ok(ports.lisbon.x !== undefined, 'リスボンにx座標がある');
@@ -103,11 +106,11 @@ test('initializeVoyageMap が正しくビューポートを設定する', () => 
     global.document.mockElements = {};
 
     // Set up game state
-    game.gameState.voyageStartPort = 'lisbon';
-    game.gameState.voyageDestinationPort = 'venice';
+    gameState.voyageStartPort = 'lisbon';
+    gameState.voyageDestinationPort = 'venice';
 
     // Initialize voyage map
-    game.initializeVoyageMap('lisbon', 'venice');
+    initializeVoyageMap('lisbon', 'venice');
 
     const svg = global.document.getElementById('voyage-map');
     const viewBox = svg.getAttribute('viewBox');
@@ -129,11 +132,11 @@ test('initializeVoyageMap が航路線を正しく設定する', () => {
     global.document.mockElements = {};
 
     // Set up game state
-    game.gameState.voyageStartPort = 'lisbon';
-    game.gameState.voyageDestinationPort = 'nagasaki';
+    gameState.voyageStartPort = 'lisbon';
+    gameState.voyageDestinationPort = 'nagasaki';
 
     // Initialize voyage map
-    game.initializeVoyageMap('lisbon', 'nagasaki');
+    initializeVoyageMap('lisbon', 'nagasaki');
 
     const routeLine = global.document.getElementById('voyage-route-line');
 
@@ -147,7 +150,6 @@ test('initializeVoyageMap が航路線を正しく設定する', () => {
 
     // 最初のポイントがリスボンの座標と一致することを確認
     const firstPoint = pointsList[0].split(',').map(Number);
-    const ports = game.ports;
     assert.strictEqual(firstPoint[0], ports.lisbon.x, '開始x座標がリスボンの座標と一致');
     assert.strictEqual(firstPoint[1], ports.lisbon.y, '開始y座標がリスボンの座標と一致');
 
@@ -162,11 +164,11 @@ test('initializeVoyageMap が船を出発地点に配置する', () => {
     global.document.mockElements = {};
 
     // Set up game state
-    game.gameState.voyageStartPort = 'seville';
-    game.gameState.voyageDestinationPort = 'calicut';
+    gameState.voyageStartPort = 'seville';
+    gameState.voyageDestinationPort = 'calicut';
 
     // Initialize voyage map
-    game.initializeVoyageMap('seville', 'calicut');
+    initializeVoyageMap('seville', 'calicut');
 
     const shipIcon = global.document.getElementById('voyage-ship-icon');
 
@@ -175,7 +177,6 @@ test('initializeVoyageMap が船を出発地点に配置する', () => {
     assert.ok(shipIcon.getAttribute('y'), '船のy座標が設定されている');
 
     // 船の座標が出発地点と一致することを確認
-    const ports = game.ports;
     assert.strictEqual(Number(shipIcon.getAttribute('x')), ports.seville.x, '船のx座標が出発地点と一致');
     assert.strictEqual(Number(shipIcon.getAttribute('y')), ports.seville.y, '船のy座標が出発地点と一致');
 });
@@ -185,27 +186,25 @@ test('updateShipPosition が進捗に応じて船を移動させる', () => {
     global.document.mockElements = {};
 
     // Set up game state
-    game.gameState.voyageStartPort = 'lisbon';
-    game.gameState.voyageDestinationPort = 'venice';
+    gameState.voyageStartPort = 'lisbon';
+    gameState.voyageDestinationPort = 'venice';
 
     // Initialize voyage map
-    game.initializeVoyageMap('lisbon', 'venice');
-
-    const ports = game.ports;
-    const route = game.getSeaRoute('lisbon', 'venice');
+    initializeVoyageMap('lisbon', 'venice');
+    const route = getSeaRoute('lisbon', 'venice');
     const startX = route[0][0];
     const startY = route[0][1];
     const endX = route[route.length - 1][0];
     const endY = route[route.length - 1][1];
 
     // 進捗0%: 出発地点
-    game.updateShipPosition(0);
+    updateShipPosition(0);
     let shipIcon = global.document.getElementById('voyage-ship-icon');
     assert.strictEqual(Number(shipIcon.getAttribute('x')), startX, '進捗0%で船は出発地点にいる (x)');
     assert.strictEqual(Number(shipIcon.getAttribute('y')), startY, '進捗0%で船は出発地点にいる (y)');
 
     // 進捗50%: ルート上のどこかにいる（正確な座標はウェイポイントに依存）
-    game.updateShipPosition(0.5);
+    updateShipPosition(0.5);
     shipIcon = global.document.getElementById('voyage-ship-icon');
     const midX = Number(shipIcon.getAttribute('x'));
     const midY = Number(shipIcon.getAttribute('y'));
@@ -218,7 +217,7 @@ test('updateShipPosition が進捗に応じて船を移動させる', () => {
     assert.ok(midY >= routeMinY && midY <= routeMaxY, '進捗50%で船はルート上にいる (y)');
 
     // 進捗100%: 目的地
-    game.updateShipPosition(1.0);
+    updateShipPosition(1.0);
     shipIcon = global.document.getElementById('voyage-ship-icon');
     assert.strictEqual(Number(shipIcon.getAttribute('x')), endX, '進捗100%で船は目的地にいる (x)');
     assert.strictEqual(Number(shipIcon.getAttribute('y')), endY, '進捗100%で船は目的地にいる (y)');
@@ -229,11 +228,11 @@ test('近い港同士のビューポートは適切にズームされる', () =>
     global.document.mockElements = {};
 
     // Set up game state for nearby ports (lisbon -> seville)
-    game.gameState.voyageStartPort = 'lisbon';
-    game.gameState.voyageDestinationPort = 'seville';
+    gameState.voyageStartPort = 'lisbon';
+    gameState.voyageDestinationPort = 'seville';
 
     // Initialize voyage map
-    game.initializeVoyageMap('lisbon', 'seville');
+    initializeVoyageMap('lisbon', 'seville');
 
     const svg = global.document.getElementById('voyage-map');
     const viewBox = svg.getAttribute('viewBox');
@@ -250,11 +249,11 @@ test('遠い港同士のビューポートは広範囲をカバーする', () =>
     global.document.mockElements = {};
 
     // Set up game state for distant ports (lisbon -> nagasaki)
-    game.gameState.voyageStartPort = 'lisbon';
-    game.gameState.voyageDestinationPort = 'nagasaki';
+    gameState.voyageStartPort = 'lisbon';
+    gameState.voyageDestinationPort = 'nagasaki';
 
     // Initialize voyage map
-    game.initializeVoyageMap('lisbon', 'nagasaki');
+    initializeVoyageMap('lisbon', 'nagasaki');
 
     const svg = global.document.getElementById('voyage-map');
     const viewBox = svg.getAttribute('viewBox');
