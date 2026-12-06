@@ -721,26 +721,3 @@ export const DISASTERS = {
         description: '疫病が蔓延し、商業活動が停滞している'
     }
 };
-
-// CommonJS support for tests
-if (typeof module !== 'undefined' && module.exports) {
-    module.exports = {
-        AUTOPILOT_CONFIG,
-        ports,
-        portDistances,
-        seaRoutes,
-        inventorySettings,
-        goods,
-        weatherTypes,
-        portPrices,
-        shipUpgrades,
-        getSeaRoute,
-        FACILITIES,
-        REPUTATION_LEVELS,
-        RANDOM_EVENTS,
-        TREASURES,
-        RARITY_CONFIG,
-        ACHIEVEMENTS,
-        DISASTERS
-    };
-}
