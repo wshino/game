@@ -116,26 +116,5 @@ if (typeof window !== 'undefined') {
     document.getElementById('clear-log-btn')?.addEventListener('click', clearLog);
 }
 
-// Export for testing (Node.js environment)
-if (typeof module !== 'undefined' && module.exports) {
-    module.exports = {
-        gameState,
-        ports,
-        goods,
-        portInventory,
-        portDistances,
-        seaRoutes,
-        inventorySettings,
-        calculateRequiredSupplies,
-        getPortStock,
-        reducePortStock,
-        initializePortInventory,
-        ...calculations,
-        saveGame,
-        loadGame,
-        calculateSupplyCost
-    };
-}
-
 // Start the game when page loads
 window.addEventListener('DOMContentLoaded', initGame);

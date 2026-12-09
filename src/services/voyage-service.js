@@ -799,22 +799,3 @@ export function cancelDestination() {
         }
     }
 }
-
-// CommonJS support for tests
-if (typeof module !== 'undefined' && module.exports) {
-    module.exports = {
-        getRandomWeather,
-        startVoyage,
-        simulateVoyage,
-        completeVoyage,
-        completeVoyageCore,
-        selectDestination,
-        startSelectedVoyage,
-        cancelDestination,
-        initializeVoyageMap,
-        updateShipPosition,
-        showVoyageModal,
-        showVoyageModalInProgress,
-        setUICallbacks
-    };
-}

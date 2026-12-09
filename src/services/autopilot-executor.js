@@ -360,13 +360,3 @@ export function executePurchasePlan() {
 
     return actionTaken;
 }
-
-// CommonJS support for tests
-if (typeof module !== 'undefined' && module.exports) {
-    module.exports = {
-        runAutopilotCycle,
-        executeAutopilotDecision,
-        executePurchasePlan,
-        setExecutorCallbacks
-    };
-}

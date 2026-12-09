@@ -710,20 +710,3 @@ export function showEventResultModal(result, onClose) {
         if (onClose) onClose();
     });
 }
-
-// CommonJS support for tests
-if (typeof module !== 'undefined' && module.exports) {
-    module.exports = {
-        setEventUICallbacks,
-        checkForRandomEvent,
-        processEventChoice,
-        getRandomTreasure,
-        addTreasure,
-        useTreasure,
-        applyDurabilityDamage,
-        repairShip,
-        getEffectiveSpeed,
-        showEventModal,
-        showEventResultModal
-    };
-}
