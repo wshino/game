@@ -8,9 +8,10 @@ const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const TEST_DIR = join(ROOT, 'test');
 const ALLOWED_DIRS = [join(ROOT, 'src'), TEST_DIR];
 
-// Static ESM imports: `from '...'` and the side-effect form `import '...'`.
-// Both quote styles count; single quotes only would let a double-quoted relay through.
-const IMPORT_SPECIFIER_RE = /(?:from\s*|\bimport\s*)(['"])(\.[^'"]*)\1/g;
+// Static ESM imports: `from '...'`, the side-effect form `import '...'` and the
+// dynamic form `import('...')`. Both quote styles count; single quotes only would
+// let a double-quoted relay through.
+const IMPORT_SPECIFIER_RE = /(?:\bfrom\s*|\bimport\s*\(?\s*)(['"])(\.[^'"]*)\1/g;
 
 // Comments may talk about imports (this file does), so drop them before scanning.
 function stripComments(text) {
@@ -45,9 +46,10 @@ test('テストは検証対象のモジュールを src から直接 import す�
     const offenders = [];
     for (const file of testFiles) {
         const text = stripComments(readFileSync(file, 'utf8'));
-        for (const [, , specifier] of text.matchAll(IMPORT_SPECIFIER_RE)) {
+        for (const [match, , specifier] of text.matchAll(IMPORT_SPECIFIER_RE)) {
             if (!isAllowedFrom(file, specifier)) {
-                offenders.push(`${relative(ROOT, file)} -> ${specifier}`);
+                const line = text.slice(0, match.index).split('\n').length;
+                offenders.push(`${relative(ROOT, file)}:${line} -> ${specifier}`);
             }
         }
     }
