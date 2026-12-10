@@ -40,6 +40,13 @@ test('drive.mjs は引数が足りないと usage を出して exit 2', async ()
     assert.match(stderr, /usage: drive\.mjs/);
 });
 
+test('drive.mjs は未知のコマンドを Chrome を待たずに exit 2', async () => {
+    const { code, stderr } = await run(['1', 'bogus', 'x']);
+
+    assert.strictEqual(code, 2);
+    assert.match(stderr, /unknown command: bogus/);
+});
+
 test('drive.mjs は index.html 以外の page しか無ければ掴まずに exit 1', async () => {
     // 9223 が埋まっていると Chrome は [::1] に退避して別ブラウザの page を返す。
     const server = await serveTargets([

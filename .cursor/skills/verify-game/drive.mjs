@@ -12,9 +12,8 @@ if (!port || !command || !argument) {
     console.error('usage: drive.mjs <cdp-port> eval "<expression>" | shot <file.png>');
     process.exit(2);
 }
-
-if (typeof WebSocket !== 'function') {
-    console.error(`drive.mjs needs Node 22 or newer for the global WebSocket; this is ${process.version}`);
+if (command !== 'eval' && command !== 'shot') {
+    console.error(`unknown command: ${command}`);
     process.exit(2);
 }
 
@@ -36,11 +35,21 @@ if (!page) {
     process.exit(1);
 }
 
+if (typeof WebSocket !== 'function') {
+    console.error(`drive.mjs needs Node 22 or newer for the global WebSocket; this is ${process.version}`);
+    process.exit(2);
+}
+
 const socket = new WebSocket(page.webSocketDebuggerUrl);
-await new Promise((resolve, reject) => {
-    socket.onopen = resolve;
-    socket.onerror = () => reject(new Error(`cannot connect to ${page.webSocketDebuggerUrl}`));
-});
+try {
+    await new Promise((resolve, reject) => {
+        socket.onopen = resolve;
+        socket.onerror = () => reject(new Error(`cannot connect to ${page.webSocketDebuggerUrl}`));
+    });
+} catch (error) {
+    console.error(error.message);
+    process.exit(1);
+}
 
 let nextId = 0;
 const pending = new Map();
@@ -59,28 +68,24 @@ function send(method, params = {}) {
     return new Promise((resolve, reject) => pending.set(id, { resolve, reject }));
 }
 
-let exitCode = 0;
 if (command === 'eval') {
     const { result, exceptionDetails } = await send('Runtime.evaluate', {
         expression: argument,
         returnByValue: true,
         awaitPromise: true
     });
+    socket.close();
     if (exceptionDetails) {
         console.error(exceptionDetails.exception?.description ?? exceptionDetails.text);
-        exitCode = 1;
-    } else {
-        console.log(JSON.stringify(result.value));
+        process.exit(1);
     }
-} else if (command === 'shot') {
-    const { data } = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true });
-    mkdirSync(dirname(argument), { recursive: true });
-    writeFileSync(argument, Buffer.from(data, 'base64'));
-    console.log(argument);
+    console.log(JSON.stringify(result.value));
 } else {
-    console.error(`unknown command: ${command}`);
-    exitCode = 2;
+    mkdirSync(dirname(argument), { recursive: true });
+    const { data } = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true });
+    writeFileSync(argument, Buffer.from(data, 'base64'));
+    socket.close();
+    console.log(argument);
 }
 
-socket.close();
-process.exit(exitCode);
+process.exit(0);
