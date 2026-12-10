@@ -14,8 +14,11 @@ const ALLOWED_DIRS = [join(ROOT, 'src'), TEST_DIR];
 const IMPORT_SPECIFIER_RE = /(?:\bfrom\s*|\bimport\s*\(?\s*)(['"])(\.[^'"]*)\1/g;
 
 // Comments may talk about imports (this file does), so drop them before scanning.
+// Newlines are kept so a reported line still matches the file on disk.
 function stripComments(text) {
-    return text.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/[^\n]*/g, '$1');
+    return text
+        .replace(/\/\*[\s\S]*?\*\//g, comment => comment.replace(/[^\n]/g, ''))
+        .replace(/(^|[^:])\/\/[^\n]*/g, '$1');
 }
 
 function listTestFiles(dir = TEST_DIR) {
@@ -46,7 +49,8 @@ test('テストは検証対象のモジュールを src から直接 import す�
     const offenders = [];
     for (const file of testFiles) {
         const text = stripComments(readFileSync(file, 'utf8'));
-        for (const [match, , specifier] of text.matchAll(IMPORT_SPECIFIER_RE)) {
+        for (const match of text.matchAll(IMPORT_SPECIFIER_RE)) {
+            const specifier = match[2];
             if (!isAllowedFrom(file, specifier)) {
                 const line = text.slice(0, match.index).split('\n').length;
                 offenders.push(`${relative(ROOT, file)}:${line} -> ${specifier}`);
