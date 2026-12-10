@@ -57,8 +57,7 @@ global.localStorage.clear();
 // Import game module
 import { gameState } from '../src/core/game-state.js';
 import { initializePortInventory } from '../src/services/port-service.js';
-import { saveGame } from '../src/services/save-service.js';
-import { loadGame } from '../src/services/save-service.js';
+import { saveGame, loadGame } from '../src/services/save-service.js';
 
 test('東インド会社船でセーブ・ロードしても船が変わらないこと', () => {
     // Clear any existing save data

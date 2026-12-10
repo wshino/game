@@ -54,13 +54,14 @@ global.window = {
 // Import game module
 import { gameState } from '../src/core/game-state.js';
 import { portDistances } from '../src/core/constants.js';
-import { initializePortInventory } from '../src/services/port-service.js';
-import { getPortStock } from '../src/services/port-service.js';
-import { calculateRequiredSupplies } from '../src/services/supply-service.js';
-import { hasEnoughSupplies } from '../src/services/supply-service.js';
-import { buySupply } from '../src/services/supply-service.js';
-import { autoSupplyForVoyage } from '../src/services/supply-service.js';
-import { calculateSupplyCost } from '../src/services/supply-service.js';
+import { initializePortInventory, getPortStock } from '../src/services/port-service.js';
+import {
+    calculateRequiredSupplies,
+    hasEnoughSupplies,
+    buySupply,
+    autoSupplyForVoyage,
+    calculateSupplyCost
+} from '../src/services/supply-service.js';
 import { selectDestination } from '../src/services/voyage-service.js';
 
 test('calculateRequiredSupplies - 必要な物資を正しく計算する', () => {

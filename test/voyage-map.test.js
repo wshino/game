@@ -69,10 +69,8 @@ global.localStorage.clear();
 
 // Import game module
 import { gameState } from '../src/core/game-state.js';
-import { ports } from '../src/core/constants.js';
-import { getSeaRoute } from '../src/core/constants.js';
-import { initializeVoyageMap } from '../src/services/voyage-service.js';
-import { updateShipPosition } from '../src/services/voyage-service.js';
+import { ports, getSeaRoute } from '../src/core/constants.js';
+import { initializeVoyageMap, updateShipPosition } from '../src/services/voyage-service.js';
 
 test('港に正しい座標が定義されている', () => {
 
