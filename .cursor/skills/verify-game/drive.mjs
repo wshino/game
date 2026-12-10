@@ -77,9 +77,10 @@ if (command === 'eval') {
     socket.close();
     if (exceptionDetails) {
         console.error(exceptionDetails.exception?.description ?? exceptionDetails.text);
-        process.exit(1);
+        process.exitCode = 1;
+    } else {
+        console.log(JSON.stringify(result.value));
     }
-    console.log(JSON.stringify(result.value));
 } else {
     mkdirSync(dirname(argument), { recursive: true });
     const { data } = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true });
@@ -87,5 +88,3 @@ if (command === 'eval') {
     socket.close();
     console.log(argument);
 }
-
-process.exit(0);
