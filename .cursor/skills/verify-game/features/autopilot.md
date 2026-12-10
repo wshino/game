@@ -19,7 +19,7 @@ node .cursor/skills/verify-game/drive.mjs 9223 eval "({gold: document.getElement
 node .cursor/skills/verify-game/drive.mjs 9223 eval "document.querySelector('#autopilot-toggle').click(); ({modal: document.querySelector('.voyage-modal')?.textContent.replace(/\s+/g,' ').slice(0, 80)})"
 ```
 
-Verified run: the button read `⏹️ 停止` and the timer `⏱️ 残り: 59分59秒` right after the start.
+Verified run: the button read `⏹️ 停止` and the timer `⏱️ 残り: 59分59秒` right after the start. The timer is a live countdown, so 59分58秒 is the same result.
 
 ## Gotchas
 

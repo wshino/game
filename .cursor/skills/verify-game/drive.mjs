@@ -4,7 +4,8 @@
 //   node drive.mjs <cdp-port> shot <file.png>
 // Prints the evaluated value as JSON, or the screenshot path.
 
-import { writeFileSync } from 'node:fs';
+import { writeFileSync, mkdirSync } from 'node:fs';
+import { dirname } from 'node:path';
 
 const [port, command, argument] = process.argv.slice(2);
 if (!port || !command || !argument) {
@@ -12,10 +13,26 @@ if (!port || !command || !argument) {
     process.exit(2);
 }
 
-const targets = await (await fetch(`http://localhost:${port}/json/list`)).json();
-const page = targets.find(target => target.type === 'page');
+if (typeof WebSocket !== 'function') {
+    console.error(`drive.mjs needs Node 22 or newer for the global WebSocket; this is ${process.version}`);
+    process.exit(2);
+}
+
+let targets;
+try {
+    targets = await (await fetch(`http://localhost:${port}/json/list`)).json();
+} catch (error) {
+    console.error(`no DevTools endpoint on port ${port} (${error.message}); start Chrome with --remote-debugging-port=${port}`);
+    process.exit(1);
+}
+
+// Chrome falls back to [::1] and keeps printing "DevTools listening" when the port is taken,
+// so match the game page by URL instead of taking whatever page comes first.
+const pages = targets.filter(target => target.type === 'page');
+const page = pages.find(target => target.url.includes('index.html'));
 if (!page) {
-    console.error(`no page target on port ${port}`);
+    const urls = pages.map(target => target.url).join(', ') || 'none';
+    console.error(`no index.html page on port ${port}; page targets: ${urls}`);
     process.exit(1);
 }
 
@@ -57,6 +74,7 @@ if (command === 'eval') {
     }
 } else if (command === 'shot') {
     const { data } = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true });
+    mkdirSync(dirname(argument), { recursive: true });
     writeFileSync(argument, Buffer.from(data, 'base64'));
     console.log(argument);
 } else {

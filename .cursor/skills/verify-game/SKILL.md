@@ -18,8 +18,9 @@ echo $! > /tmp/verify-game-http.pid
 
 CHROME_PROFILE=$(mktemp -d /tmp/verify-game-chrome.XXXXXX)
 echo "$CHROME_PROFILE" > /tmp/verify-game-profile
-"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" \
-  --headless=new --remote-debugging-port=9223 --remote-allow-origins='*' \
+CHROME="${CHROME:-/Applications/Google Chrome.app/Contents/MacOS/Google Chrome}"   # macOS path; set CHROME= on another OS
+"$CHROME" \
+  --headless=new --remote-debugging-port=9223 \
   --user-data-dir="$CHROME_PROFILE" --no-first-run --no-default-browser-check \
   --window-size=1400,1200 "http://localhost:8123/index.html" \
   > /tmp/verify-game-chrome.log 2>&1 &
@@ -33,7 +34,7 @@ curl -sf -o /dev/null -w 'http=%{http_code}\n' http://localhost:8123/index.html 
 curl -sf http://localhost:9223/json/version | head -2                             # {"Browser": "Chrome/..."
 ```
 
-Ports 8123 and 9223 are the skill's own; if either is taken, change both in the commands above and in every drive call.
+Ports 8123 and 9223 are the skill's own; if either is taken, change both in the commands above and in every drive call. Chrome prints `DevTools listening` even when it had to fall back to `[::1]` because the port was busy, so before driving anything confirm `curl -s http://localhost:9223/json/list` lists one `index.html` page. `drive.mjs` matches that URL and refuses to attach to any other page, so a busy port fails loudly instead of clicking in a browser you are using.
 
 ## Doctor
 
@@ -44,18 +45,18 @@ node .cursor/skills/verify-game/drive.mjs 9223 eval \
   "({gold: document.getElementById('gold')?.textContent, port: document.getElementById('current-port')?.textContent, goods: document.querySelectorAll('#trade-goods .good-item').length})"
 ```
 
-Good output is `{"gold":"1,100","port":"リスボン","goods":10}`. `null` for gold, or `goods: 0`, means the module failed to load; read `/tmp/verify-game-chrome.log` and the browser console before driving anything.
+Good output is `{"gold":"1,100","port":"リスボン","goods":10}`. `null` for gold, or `goods: 0`, means the module failed to load; the 404 for `src/game.js` is in `/tmp/verify-game-http.log`, and the browser's own exception is in the page console, not in `/tmp/verify-game-chrome.log`.
 
 ## Drive
 
-`.cursor/skills/verify-game/drive.mjs` talks CDP over Node's built-in `WebSocket`, so it needs no dependencies. Two commands:
+`.cursor/skills/verify-game/drive.mjs` talks CDP over Node's global `WebSocket`, so it needs Node 22 or newer and no dependencies. On an older Node it exits 2 and names the version it found. Two commands:
 
 ```bash
 node .cursor/skills/verify-game/drive.mjs 9223 eval "<javascript expression>"
 node .cursor/skills/verify-game/drive.mjs 9223 shot <file.png>
 ```
 
-`eval` prints the value as JSON. Click the controls a player clicks, do not call the service modules directly, so the `window.*` wiring is exercised:
+`eval` prints the value as JSON; an expression with no value, such as `click()` or `location.reload()`, prints `undefined`. Click the controls a player clicks, do not call the service modules directly, so the `window.*` wiring is exercised:
 
 | what | expression |
 |---|---|
@@ -71,7 +72,7 @@ Read state from the DOM the player reads, not from `window.gameState`: `#gold`, 
 
 ## Evidence
 
-Write screenshots and the commands you ran to `/tmp/verify-game-evidence/`, named for the feature, and keep them after cleanup. A proof is: the action, the state before, the state after, and the log line the game wrote. For example a trade is `#gold` 1,100 before, 1,060 after, and a `#game-log` line saying ワインを40Gで購入しました. A save/load proof is a purchase, `location.reload()`, then the same `#gold` and `#inventory` plus the 前回のセーブデータを読み込みました line. The screenshot is the supporting artifact, not the proof.
+Write screenshots and the commands you ran to `/tmp/verify-game-evidence/`, named for the feature, and keep them after cleanup; `shot` creates the directory if it is missing. A proof is: the action, the state before, the state after, and the log line the game wrote. For example a trade is `#gold` 1,100 before, the purchase price lower after, and a `#game-log` line saying ワインを40Gで購入しました. Prices are randomized ±10%, so quote the log line and the delta, not a fixed number. A save/load proof is a purchase, `location.reload()`, then the same `#gold` and `#inventory` plus the 前回のセーブデータを読み込みました line. The screenshot is the supporting artifact, not the proof.
 
 Reset state between proofs with `localStorage.clear(); location.reload()`, otherwise a save from the last run leaks into the next one. The game writes to `localStorage` in a throwaway profile, so nothing here touches a real browser.
 
@@ -84,7 +85,7 @@ kill "$(cat /tmp/verify-game-http.pid)" "$(cat /tmp/verify-game-chrome.pid)" 2>/
 rm -rf "$(cat /tmp/verify-game-profile)"
 ```
 
-Chrome spawns helper processes; if 9223 still answers, `pkill -f "remote-debugging-port=9223"`. Cleanup removes processes and the profile, never `/tmp/verify-game-evidence/`.
+Chrome spawns helper processes; if 9223 still answers, `pkill -f "user-data-dir=$(cat /tmp/verify-game-profile)"`, which cannot match a browser outside this run. Cleanup removes processes and the profile, never `/tmp/verify-game-evidence/`.
 
 ## Helpers
 

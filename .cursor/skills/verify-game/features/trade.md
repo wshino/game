@@ -19,10 +19,10 @@ node .cursor/skills/verify-game/drive.mjs 9223 eval "({gold: document.getElement
 node .cursor/skills/verify-game/drive.mjs 9223 shot /tmp/verify-game-evidence/trade.png
 ```
 
-Verified run: the first row was `🍷 ワイン`, gold went `1,100` to `1,060`, 所持品 gained `🍷 ワイン 1個`, and the log read `🍷 ワインを40Gで購入しました。(残り在庫: 99)`.
+Verified run: the first row was `🍷 ワイン`, the log read `🍷 ワインを37Gで購入しました。(残り在庫: 99)`, and `#gold` fell by exactly that 37, from `1,100` to `1,063`, with 所持品 gaining `🍷 ワイン 1個`. The price is not fixed: `getPrice` in `src/utils/calculations.js` multiplies the port price by `0.9 + Math.random() * 0.2`, so ワイン at リスボン costs 36 to 44G. Compare the gold drop against the price in the log line, never against a hardcoded 1,060.
 
 ## Gotchas
 
 - Buy buttons are disabled when the port stock is 0; a click on a disabled button changes nothing, so check `#trade-goods .good-item` stock text when a proof looks inert.
 - `sellGood` needs cargo, so buy first or the sell button stays disabled.
-- Prices differ per port, so quote the log line instead of a hardcoded price in a proof.
+- Prices differ per port and by up to ±10% per call, so quote the log line and the gold delta instead of a hardcoded price in a proof.
