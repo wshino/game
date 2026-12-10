@@ -127,10 +127,14 @@ test('フィールドの無い古いセーブは既定値で埋まる', () => {
 
     assert.strictEqual(loadGame(), true, 'セーブデータがあればロードは成功する');
 
-    assert.strictEqual(gameState.gold, 5, 'セーブにある値は残る');
-    assert.deepStrictEqual(gameState.portDisasters, gameStateDefaults.portDisasters, '無い枝は既定値で埋まる');
-    assert.deepStrictEqual(gameState.achievements, gameStateDefaults.achievements);
-    assert.deepStrictEqual(gameState.statistics, gameStateDefaults.statistics);
+    const loaded = structuredClone(gameState);
+    assert.strictEqual(loaded.logs.length, 1, 'ロード時に 1 行だけログが足される');
+    delete loaded.logs;
+    const expected = structuredClone(gameStateDefaults);
+    expected.gold = 5;
+    delete expected.logs;
+
+    assert.deepStrictEqual(loaded, expected, 'セーブに無い枝はすべて既定値で埋まる');
 });
 
 test('古いセーブから埋めた既定値は既定値表と実体を共有しない', () => {
