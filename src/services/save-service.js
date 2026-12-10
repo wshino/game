@@ -1,4 +1,4 @@
-import { gameState, portInventory } from '../core/game-state.js';
+import { gameState, gameStateDefaults, portInventory } from '../core/game-state.js';
 import { ports, shipUpgrades, inventorySettings, goods } from '../core/constants.js';
 import { addLog } from '../utils/logger.js';
 import { initializePortInventory, refreshPortInventory } from './port-service.js';
@@ -13,9 +13,6 @@ import {
     executeAutopilotDecision
 } from './autopilot-service.js';
 
-// NOTE: These UI functions need to be imported from game.js or a UI module
-// For now, they are expected to be available in the global scope or passed as parameters
-// TODO: Refactor to use proper dependency injection or create a UI service module
 let updateAll;
 let showVoyageModalInProgress;
 
@@ -38,7 +35,6 @@ export function saveGame() {
     }
 }
 
-// Debounced save - delays save by 500ms, cancels previous pending saves
 let saveTimeout = null;
 export function saveGameDebounced() {
     if (saveTimeout) {
@@ -50,210 +46,103 @@ export function saveGameDebounced() {
     }, 500);
 }
 
+function isPlainObject(value) {
+    return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+// Every field of gameStateDefaults survives a save/load, so a new field needs
+// no code here. Unknown keys are kept, and a branch the save lacks is cloned so
+// gameState never aliases the defaults table.
+function mergeDefaults(defaults, saved) {
+    if (!isPlainObject(defaults) || !isPlainObject(saved)) {
+        return saved === undefined ? structuredClone(defaults) : saved;
+    }
+
+    const merged = { ...saved };
+    for (const key of Object.keys(defaults)) {
+        merged[key] = mergeDefaults(defaults[key], saved[key]);
+    }
+    return merged;
+}
+
+// shipUpgrades owns ship stats, so this replaces the merged ship: the one field
+// the defaults table does not own.
+function applyShipDefinition(savedShip) {
+    if (!savedShip) {
+        return;
+    }
+
+    const latestShipDef = shipUpgrades.find(s => s.name === savedShip.name);
+    if (!latestShipDef) {
+        return;
+    }
+
+    gameState.ship = {
+        ...latestShipDef,
+        crew: savedShip.crew ?? latestShipDef.crew,
+        durability: savedShip.durability ?? latestShipDef.maxDurability,
+        maxDurability: latestShipDef.maxDurability,
+        combatPower: latestShipDef.combatPower,
+        speedBonus: savedShip.speedBonus ?? 0
+    };
+}
+
+function applySavedPortInventory(savedPortInventory) {
+    if (!savedPortInventory) {
+        initializePortInventory();
+        return;
+    }
+
+    for (const portId in savedPortInventory) {
+        portInventory[portId] = savedPortInventory[portId];
+    }
+
+    for (const portId in ports) {
+        if (!portInventory[portId]) {
+            portInventory[portId] = {};
+        }
+
+        const maxStock = inventorySettings[ports[portId].size].maxStock;
+        for (const goodId in goods) {
+            if (!portInventory[portId][goodId]) {
+                portInventory[portId][goodId] = maxStock;
+            }
+        }
+    }
+}
+
+function renderSavedLogs() {
+    const logDiv = document.getElementById('game-log');
+    logDiv.innerHTML = '';
+    for (const log of gameState.logs) {
+        const p = document.createElement('p');
+        p.textContent = log;
+        logDiv.appendChild(p);
+    }
+}
+
 // Load game from localStorage
 export function loadGame() {
     try {
         const saved = localStorage.getItem('daikokaiGameSave');
-
-        if (saved) {
-            const loadedState = JSON.parse(saved);
-
-            // Load all saved state
-            gameState.gold = loadedState.gold;
-            gameState.currentPort = loadedState.currentPort;
-            gameState.inventory = loadedState.inventory || {};
-
-            // Load ship - update to latest ship definition while preserving game state
-            if (loadedState.ship && loadedState.ship.name) {
-                // Find the latest ship definition by name
-                const latestShipDef = shipUpgrades.find(s => s.name === loadedState.ship.name);
-                if (latestShipDef) {
-                    // Use latest definition but preserve saved values
-                    gameState.ship = {
-                        ...latestShipDef,
-                        crew: loadedState.ship.crew || latestShipDef.crew,
-                        durability: loadedState.ship.durability ?? latestShipDef.maxDurability,
-                        maxDurability: latestShipDef.maxDurability,
-                        combatPower: latestShipDef.combatPower,
-                        speedBonus: loadedState.ship.speedBonus || 0
-                    };
-                } else {
-                    // Ship not found in definitions, use saved data as fallback
-                    gameState.ship = loadedState.ship;
-                }
-            } else {
-                gameState.ship = loadedState.ship;
-            }
-
-            // Ensure ship properties exist (for backward compatibility)
-            if (!gameState.ship.crew) {
-                gameState.ship.crew = 20;
-            }
-            if (gameState.ship.durability === undefined) {
-                gameState.ship.durability = gameState.ship.maxDurability || 100;
-            }
-            if (!gameState.ship.maxDurability) {
-                gameState.ship.maxDurability = 100;
-            }
-            if (!gameState.ship.combatPower) {
-                gameState.ship.combatPower = 10;
-            }
-            if (gameState.ship.speedBonus === undefined) {
-                gameState.ship.speedBonus = 0;
-            }
-            gameState.logs = loadedState.logs || [];
-            gameState.gameTime = loadedState.gameTime || 0;
-            gameState.isVoyaging = loadedState.isVoyaging || false;
-            gameState.selectedDestination = loadedState.selectedDestination || null;
-
-            // Load real-time voyage data
-            gameState.voyageStartTime = loadedState.voyageStartTime || null;
-            gameState.voyageStartPort = loadedState.voyageStartPort || null;
-            gameState.voyageDestinationPort = loadedState.voyageDestinationPort || null;
-            gameState.voyageEstimatedDays = loadedState.voyageEstimatedDays || null;
-            gameState.voyageActualDays = loadedState.voyageActualDays || null;
-            gameState.voyageWeatherHistory = loadedState.voyageWeatherHistory || [];
-
-            // Load autopilot data
-            gameState.autopilotActive = loadedState.autopilotActive || false;
-            gameState.autopilotStartTime = loadedState.autopilotStartTime || null;
-            gameState.autopilotDurationMinutes = loadedState.autopilotDurationMinutes || 0;
-            gameState.autopilotReport = loadedState.autopilotReport || {
-                startGold: 0,
-                startTime: 0,
-                trades: [],
-                voyages: [],
-                totalProfit: 0
-            };
-
-            // Load port investments (with backward compatibility)
-            gameState.portInvestments = loadedState.portInvestments || {
-                lisbon: { warehouse: 0, tradingPost: 0, shipyard: 0, market: 0 },
-                seville: { warehouse: 0, tradingPost: 0, shipyard: 0, market: 0 },
-                venice: { warehouse: 0, tradingPost: 0, shipyard: 0, market: 0 },
-                alexandria: { warehouse: 0, tradingPost: 0, shipyard: 0, market: 0 },
-                calicut: { warehouse: 0, tradingPost: 0, shipyard: 0, market: 0 },
-                malacca: { warehouse: 0, tradingPost: 0, shipyard: 0, market: 0 },
-                nagasaki: { warehouse: 0, tradingPost: 0, shipyard: 0, market: 0 }
-            };
-
-            // Load achievements (with backward compatibility)
-            gameState.achievements = loadedState.achievements || {
-                apprentice: true,
-                merchant: false,
-                greatMerchant: false,
-                wealthyMerchant: false,
-                tradeKing: false,
-                seaLord: false,
-                worldTraveler: false,
-                spiceKing: false,
-                tradeMaster: false,
-                investor: false,
-                portRuler: false
-            };
-
-            // Load statistics (with backward compatibility)
-            gameState.statistics = loadedState.statistics || {
-                totalGoldEarned: 0,
-                totalVoyages: 0,
-                totalTrades: 0,
-                goodsTraded: {
-                    wine: 0,
-                    cloth: 0,
-                    spices: 0,
-                    silk: 0,
-                    gold_ore: 0,
-                    porcelain: 0,
-                    tea: 0,
-                    silver: 0
-                },
-                portsVisited: {
-                    lisbon: true,
-                    seville: false,
-                    venice: false,
-                    alexandria: false,
-                    calicut: false,
-                    malacca: false,
-                    nagasaki: false
-                },
-                maxGold: loadedState.gold || 1100
-            };
-
-            // Ensure event statistics exist (backward compatibility)
-            if (gameState.statistics.eventsEncountered === undefined) {
-                gameState.statistics.eventsEncountered = 0;
-            }
-            if (gameState.statistics.piratesDefeated === undefined) {
-                gameState.statistics.piratesDefeated = 0;
-            }
-            if (gameState.statistics.castawaysRescued === undefined) {
-                gameState.statistics.castawaysRescued = 0;
-            }
-            if (gameState.statistics.treasuresFound === undefined) {
-                gameState.statistics.treasuresFound = 0;
-            }
-
-            // Load treasures (with backward compatibility)
-            gameState.treasures = loadedState.treasures || {};
-
-            // Load active effects (with backward compatibility)
-            gameState.activeEffects = loadedState.activeEffects || {
-                bonusGoldNextTrade: 0,
-                luckBonus: 0,
-                pirateProtection: 0,
-                tradeBonus: 0
-            };
-
-            // Load pending event if any
-            gameState.pendingEvent = loadedState.pendingEvent || null;
-
-            // Load port inventory if available
-            if (loadedState.portInventory) {
-                for (const portId in loadedState.portInventory) {
-                    portInventory[portId] = loadedState.portInventory[portId];
-                }
-
-                // Fix water and food inventory for ports (in case of old save data)
-                for (const portId in ports) {
-                    if (!portInventory[portId]) {
-                        portInventory[portId] = {};
-                    }
-
-                    const portSize = ports[portId].size;
-                    const maxStock = inventorySettings[portSize].maxStock;
-
-                    // Ensure all goods have proper initial values
-                    for (const goodId in goods) {
-                        // Initialize missing goods with max stock
-                        if (!portInventory[portId][goodId] || portInventory[portId][goodId] === 0) {
-                            portInventory[portId][goodId] = maxStock;
-                        }
-                    }
-                }
-            } else {
-                // Initialize if old save
-                initializePortInventory();
-            }
-
-            // Restore logs to UI
-            const logDiv = document.getElementById('game-log');
-            logDiv.innerHTML = '';
-            gameState.logs.forEach(log => {
-                const p = document.createElement('p');
-                p.textContent = log;
-                logDiv.appendChild(p);
-            });
-
-            addLog('💾 前回のセーブデータを読み込みました！');
-
-            // Check for ongoing voyage and update based on real-time
-            checkAndUpdateVoyageProgress();
-
-            // Check for ongoing autopilot and resume if needed
-            checkAndUpdateAutopilotProgress();
-
-            return true;
+        if (!saved) {
+            return false;
         }
+
+        const { portInventory: savedPortInventory, ...loadedState } = JSON.parse(saved);
+
+        Object.assign(gameState, mergeDefaults(gameStateDefaults, loadedState));
+        applyShipDefinition(loadedState.ship);
+        // The hand-written loader gave old saves without statistics maxGold = gold.
+        gameState.statistics.maxGold = Math.max(gameState.statistics.maxGold, gameState.gold);
+        applySavedPortInventory(savedPortInventory);
+        renderSavedLogs();
+
+        addLog('💾 前回のセーブデータを読み込みました！');
+
+        checkAndUpdateVoyageProgress();
+        checkAndUpdateAutopilotProgress();
+        return true;
     } catch (e) {
         console.error('ロードに失敗しました:', e);
     }
