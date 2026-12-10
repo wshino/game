@@ -52,9 +52,10 @@ function isPlainObject(value) {
 
 // Every field of gameStateDefaults survives a save/load, so a new field needs
 // no code here. Unknown keys in an old or newer save are kept as they are.
+// A branch the save lacks is cloned, so gameState never aliases gameStateDefaults.
 function mergeDefaults(defaults, saved) {
     if (!isPlainObject(defaults) || !isPlainObject(saved)) {
-        return saved === undefined ? defaults : saved;
+        return saved === undefined ? structuredClone(defaults) : saved;
     }
 
     const merged = { ...saved };
@@ -64,6 +65,8 @@ function mergeDefaults(defaults, saved) {
     return merged;
 }
 
+// The one field the defaults table does not own: shipUpgrades is the source of
+// truth for ship stats, so the merged ship is replaced with the current definition.
 function applyShipDefinition(savedShip) {
     if (!savedShip) {
         return;
@@ -130,6 +133,8 @@ export function loadGame() {
 
         Object.assign(gameState, mergeDefaults(gameStateDefaults, loadedState));
         applyShipDefinition(loadedState.ship);
+        // Old saves without statistics got maxGold = gold from the hand-written
+        // loader; keep that so a load never lowers the recorded best.
         gameState.statistics.maxGold = Math.max(gameState.statistics.maxGold, gameState.gold);
         applySavedPortInventory(savedPortInventory);
         renderSavedLogs();

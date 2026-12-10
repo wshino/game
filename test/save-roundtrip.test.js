@@ -121,3 +121,29 @@ test('港の在庫もセーブした値で戻る', () => {
     assert.strictEqual(portInventory.lisbon.wine, 3, 'セーブした在庫が戻る');
     assert.strictEqual(portInventory.venice.spices > 0, true, '記録の無い商品は最大在庫で埋まる');
 });
+
+test('フィールドの無い古いセーブは既定値で埋まる', () => {
+    global.localStorage.setItem('daikokaiGameSave', JSON.stringify({ gold: 5 }));
+
+    assert.strictEqual(loadGame(), true, 'セーブデータがあればロードは成功する');
+
+    assert.strictEqual(gameState.gold, 5, 'セーブにある値は残る');
+    assert.deepStrictEqual(gameState.portDisasters, gameStateDefaults.portDisasters, '無い枝は既定値で埋まる');
+    assert.deepStrictEqual(gameState.achievements, gameStateDefaults.achievements);
+    assert.deepStrictEqual(gameState.statistics, gameStateDefaults.statistics);
+});
+
+test('古いセーブから埋めた既定値は既定値表と実体を共有しない', () => {
+    global.localStorage.setItem('daikokaiGameSave', JSON.stringify({ gold: 5 }));
+    assert.strictEqual(loadGame(), true);
+
+    gameState.portDisasters.lisbon = { type: 'earthquake', startDay: 100, remainingDays: 10 };
+    gameState.statistics.goodsTraded.wine = 5;
+
+    assert.strictEqual(gameStateDefaults.portDisasters.lisbon, null, 'ゲームの書き込みで既定値表が汚れない');
+    assert.strictEqual(gameStateDefaults.statistics.goodsTraded.wine, 0);
+
+    resetGameState();
+    assert.strictEqual(loadGame(), true);
+    assert.deepStrictEqual(gameState.portDisasters, gameStateDefaults.portDisasters, '2 回目のロードも汚れていない既定値から始まる');
+});
