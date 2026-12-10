@@ -1,6 +1,7 @@
 // One half of a save/load cycle, run in its own process so the two halves
 // cannot share module state. localStorage is backed by the file argument.
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { installDomStub } from '../helpers/dom-stub.mjs';
 
 const [mode, file] = process.argv.slice(2);
 
@@ -10,10 +11,7 @@ global.localStorage = {
     removeItem: () => {}
 };
 
-global.document = {
-    getElementById: () => ({ textContent: '', innerHTML: '', appendChild: () => {} }),
-    createElement: () => ({ textContent: '', innerHTML: '', appendChild: () => {} })
-};
+installDomStub();
 
 const { gameState } = await import('../../src/core/game-state.js');
 const { saveGame, loadGame } = await import('../../src/services/save-service.js');

@@ -1,5 +1,6 @@
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert';
+import { installDomStub } from './helpers/dom-stub.mjs';
 
 global.localStorage = {
     data: {},
@@ -17,24 +18,7 @@ global.localStorage = {
     }
 };
 
-global.document = {
-    getElementById: () => ({
-        textContent: '',
-        innerHTML: '',
-        appendChild: () => {},
-        scrollTop: 0,
-        scrollHeight: 0
-    }),
-    createElement: () => ({
-        textContent: '',
-        innerHTML: '',
-        appendChild: () => {}
-    })
-};
-
-global.window = {
-    addEventListener: () => {}
-};
+installDomStub();
 
 const { gameState, gameStateDefaults } = await import('../src/core/game-state.js');
 const { portInventory } = await import('../src/core/game-state.js');
