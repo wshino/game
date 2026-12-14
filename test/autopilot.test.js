@@ -1,37 +1,9 @@
 import assert from 'node:assert';
+import { installDom } from './helpers/dom.mjs';
 import { describe, it, beforeEach } from 'node:test';
 
-// Mock DOM and window environment
-global.window = {
-    addEventListener: () => {}
-};
+installDom();
 
-// Create a mock element factory
-const createMockElement = () => ({
-    innerHTML: '',
-    remove: () => {},
-    appendChild: () => {},
-    style: {}
-});
-
-global.document = {
-    getElementById: (id) => {
-        // Return a mock element for any ID, especially 'log'
-        return createMockElement();
-    },
-    createElement: () => createMockElement(),
-    body: {
-        appendChild: () => {}
-    }
-};
-
-global.localStorage = {
-    getItem: () => null,
-    setItem: () => {},
-    removeItem: () => {}
-};
-
-// Load game module
 import * as game from '../game.js';
 
 describe('Autopilot functionality', () => {

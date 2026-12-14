@@ -1,57 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert';
+import { installDom } from './helpers/dom.mjs';
 
-// Mock localStorage and DOM APIs
-global.localStorage = {
-    data: {},
-    getItem(key) {
-        return this.data[key] || null;
-    },
-    setItem(key, value) {
-        this.data[key] = value;
-    },
-    removeItem(key) {
-        delete this.data[key];
-    },
-    clear() {
-        this.data = {};
-    }
-};
+installDom();
 
-global.document = {
-    getElementById: () => ({
-        textContent: '',
-        innerHTML: '',
-        appendChild: () => {},
-        scrollTop: 0,
-        scrollHeight: 0,
-        classList: {
-            add: () => {},
-            remove: () => {}
-        }
-    }),
-    querySelector: () => ({
-        textContent: '',
-        innerHTML: '',
-        appendChild: () => {},
-        style: {}
-    }),
-    createElement: () => ({
-        textContent: '',
-        innerHTML: '',
-        appendChild: () => {},
-        style: {}
-    }),
-    body: {
-        appendChild: () => {}
-    }
-};
-
-global.window = {
-    addEventListener: () => {}
-};
-
-// Import game module
 import * as game from '../game.js';
 
 test('calculateRequiredSupplies - 必要な物資を正しく計算する', () => {
