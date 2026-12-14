@@ -1,6 +1,7 @@
 import { gameState, portInventory } from '../core/game-state.js';
 import { ports, shipUpgrades, inventorySettings, goods } from '../core/constants.js';
 import { addLog } from '../utils/logger.js';
+import { ui } from './ui-callbacks.js';
 import { initializePortInventory, refreshPortInventory } from './port-service.js';
 import { completeVoyageCore, checkAndTriggerDisasters } from './voyage-service.js';
 import { updateDisasters, getActiveDisaster } from './disaster-service.js';
@@ -12,18 +13,6 @@ import {
     getRemainingAutopilotTime,
     executeAutopilotDecision
 } from './autopilot-service.js';
-
-// NOTE: These UI functions need to be imported from game.js or a UI module
-// For now, they are expected to be available in the global scope or passed as parameters
-// TODO: Refactor to use proper dependency injection or create a UI service module
-let updateAll;
-let showVoyageModalInProgress;
-
-// Set UI callback functions (call this from main game initialization)
-export function setUICallbacks(updateAllFn, showVoyageModalInProgressFn) {
-    updateAll = updateAllFn;
-    showVoyageModalInProgress = showVoyageModalInProgressFn;
-}
 
 // Save game to localStorage
 export function saveGame() {
@@ -304,9 +293,7 @@ function checkAndUpdateVoyageProgress() {
         // Voyage is still in progress - show modal
         const fromPort = ports[gameState.voyageStartPort].name;
         const toPort = ports[gameState.voyageDestinationPort].name;
-        if (showVoyageModalInProgress) {
-            showVoyageModalInProgress(fromPort, toPort, elapsedGameDays, requiredDays);
-        }
+        ui.showVoyageModalInProgress?.(fromPort, toPort, elapsedGameDays, requiredDays);
     }
 }
 
@@ -319,9 +306,7 @@ function completeVoyageImmediately(actualDays) {
 
     // Save and update UI immediately (no modal to close)
     saveGame();
-    if (updateAll) {
-        updateAll();
-    }
+    ui.updateAll?.();
 }
 
 // Check if autopilot is active and resume after page reload
@@ -356,9 +341,7 @@ function checkAndUpdateAutopilotProgress() {
 
         // Save and update after simulation
         saveGame();
-        if (updateAll) {
-            updateAll();
-        }
+        ui.updateAll?.();
     } else {
         // Autopilot duration has elapsed while offline - it should have stopped
         // The simulateOfflineAutopilot will handle stopping it properly
@@ -374,9 +357,7 @@ function checkAndUpdateAutopilotProgress() {
 
         // Save and update
         saveGame();
-        if (updateAll) {
-            updateAll();
-        }
+        ui.updateAll?.();
     }
 }
 
@@ -409,9 +390,7 @@ export function restOneDay() {
     }
 
     // Update UI
-    if (updateAll) {
-        updateAll();
-    }
+    ui.updateAll?.();
 }
 
 // Clear save data and reload

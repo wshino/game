@@ -5,7 +5,6 @@ import {
     startAutopilot,
     stopAutopilot,
     checkAutopilotTimeout,
-    setUICallbacks,
     getRemainingAutopilotTime,
     startAutopilotTimer,
     stopAutopilotTimer
@@ -34,7 +33,6 @@ export {
     startAutopilot,
     stopAutopilot,
     checkAutopilotTimeout,
-    setUICallbacks,
     getRemainingAutopilotTime,
     startAutopilotTimer,
     stopAutopilotTimer,
