@@ -6,16 +6,7 @@ import { hasEnoughSupplies, autoSupplyForVoyage } from './supply-service.js';
 import { startVoyage } from './voyage-service.js';
 import { addLog } from '../utils/logger.js';
 import { findBestTrade } from './autopilot-planner.js';
-
-// UI callback functions
-let updateAll;
-let saveGame;
-
-// Set UI callback functions
-export function setExecutorCallbacks(updateAllFn, saveGameFn) {
-    updateAll = updateAllFn;
-    saveGame = saveGameFn;
-}
+import { ui } from './ui-callbacks.js';
 
 // Run a single autopilot cycle
 // Dependencies are passed as parameters to avoid circular imports
@@ -112,7 +103,7 @@ export function executeAutopilotDecision(getRemainingAutopilotTime) {
                     }
                 }
                 addLog(`🤖 商品を売却しました`);
-                updateAll();
+                ui.updateAll?.();
                 actionTaken = true;
             } else if (bestTrade.action === 'travel') {
                 // Travel to the best destination
@@ -164,8 +155,8 @@ export function executeAutopilotDecision(getRemainingAutopilotTime) {
         gameState.gameTime += 1;
         refreshPortInventory(1);
         addLog(`⏰ 翌日になりました (${gameState.gameTime}日目) - 在庫が補充されました`);
-        saveGame();
-        updateAll();
+        ui.saveGame?.();
+        ui.updateAll?.();
     }
 
     return actionTaken;
@@ -239,7 +230,7 @@ export function executePurchasePlan() {
 
             if (purchased) {
                 plan.suppliesReady = true;
-                updateAll();
+                ui.updateAll?.();
                 actionTaken = true;
             }
         } else {
@@ -314,7 +305,7 @@ export function executePurchasePlan() {
             });
 
             addLog(`🤖 ${goods[goodId].name}を${canBuyNow}個購入しました (${item.purchased}/${item.maxQuantity})`);
-            updateAll();
+            ui.updateAll?.();
             actionTaken = true;
 
             // If cargo is nearly full, stop buying more

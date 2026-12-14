@@ -1,16 +1,7 @@
 import { gameState } from '../core/game-state.js';
 import { RANDOM_EVENTS, TREASURES, RARITY_CONFIG, goods } from '../core/constants.js';
 import { addLog } from '../utils/logger.js';
-
-// UI callback functions
-let updateAll;
-let saveGame;
-
-// Set UI callback functions (call this from main game initialization)
-export function setEventUICallbacks(updateAllFn, saveGameFn) {
-    updateAll = updateAllFn;
-    saveGame = saveGameFn;
-}
+import { ui } from './ui-callbacks.js';
 
 // Check if a random event should occur during voyage
 export function checkForRandomEvent(daysElapsed) {
@@ -547,7 +538,7 @@ export function useTreasure(treasureId) {
         delete gameState.treasures[treasureId];
     }
 
-    if (saveGame) saveGame();
+    ui.saveGame?.();
     return result;
 }
 
@@ -583,8 +574,8 @@ export function repairShip(portId) {
     gameState.ship.durability = gameState.ship.maxDurability;
 
     addLog(`🔧 船を修理しました（${repairCost}G）`);
-    if (saveGame) saveGame();
-    if (updateAll) updateAll();
+    ui.saveGame?.();
+    ui.updateAll?.();
 
     return { success: true, message: `船を修理しました（${repairCost}G）` };
 }

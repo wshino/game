@@ -2,26 +2,12 @@ import { gameState } from '../core/game-state.js';
 import { goods } from '../core/constants.js';
 import { getPrice } from '../utils/calculations.js';
 import { addLog } from '../utils/logger.js';
-import { runAutopilotCycle, setExecutorCallbacks, executeAutopilotDecision } from './autopilot-executor.js';
+import { runAutopilotCycle, executeAutopilotDecision } from './autopilot-executor.js';
 import { generateAutopilotReport } from './autopilot-report.js';
-
-// UI callback functions
-let updateAll;
-let saveGame;
-let showAutopilotReport;
+import { ui } from './ui-callbacks.js';
 
 // Timer for periodic UI updates
 let autopilotTimerId = null;
-
-// Set UI callback functions (call this from main game initialization)
-export function setUICallbacks(updateAllFn, saveGameFn, showAutopilotReportFn) {
-    updateAll = updateAllFn;
-    saveGame = saveGameFn;
-    showAutopilotReport = showAutopilotReportFn;
-
-    // Also set callbacks for executor
-    setExecutorCallbacks(updateAllFn, saveGameFn);
-}
 
 // Get remaining autopilot time
 export function getRemainingAutopilotTime() {
@@ -91,8 +77,8 @@ export function startAutopilot(durationHours) {
     addLog(`🤖 オートパイロット開始！(${durationHours}時間)`);
     addLog('船が自動的に貿易を行います...');
 
-    saveGame();
-    updateAll();
+    ui.saveGame?.();
+    ui.updateAll?.();
 
     // Start periodic timer update
     startAutopilotTimer();
@@ -150,10 +136,10 @@ export function stopAutopilot(isAutoStop = false) {
     }
 
     const report = generateAutopilotReport();
-    showAutopilotReport(report);
+    ui.showAutopilotReport?.(report);
 
-    saveGame();
-    updateAll();
+    ui.saveGame?.();
+    ui.updateAll?.();
 }
 
 // Start periodic timer updates
@@ -178,7 +164,7 @@ export function startAutopilotTimer() {
         }
 
         // Update UI
-        updateAll();
+        ui.updateAll?.();
 
         // Check timeout again after UI update
         // This ensures immediate response when time runs out during the UI update

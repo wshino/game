@@ -64,7 +64,8 @@ import { gameState } from '../src/core/game-state.js';
 import { goods, shipUpgrades } from '../src/core/constants.js';
 import { initializePortInventory, getPortStock, reducePortStock } from '../src/services/port-service.js';
 import { getPrice, getCargoUsed, getCargoSpace } from '../src/utils/calculations.js';
-import { buyGood, buyAllGood, sellGood, sellAllGood, upgradeShip, setUICallbacks } from '../src/services/trade-service.js';
+import { buyGood, buyAllGood, sellGood, sellAllGood, upgradeShip } from '../src/services/trade-service.js';
+import { setUICallbacks } from '../src/services/ui-callbacks.js';
 
 // Mock updateAll function
 let updateAllCalled = false;
@@ -93,8 +94,7 @@ describe('Trade Service', () => {
         updateAllCalled = false;
         domOperations.reset();
 
-        // Set UI callbacks
-        setUICallbacks(mockUpdateAll);
+        setUICallbacks({ updateAll: mockUpdateAll });
     });
 
     describe('buyGood', () => {
