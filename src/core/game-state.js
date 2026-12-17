@@ -1,5 +1,5 @@
 // Game State
-export const gameState = {
+export const gameStateDefaults = {
     gold: 1100,
     currentPort: 'lisbon',
     inventory: {},
@@ -118,6 +118,8 @@ export const gameState = {
         disastersWitnessed: 0      // 目撃した天災数
     }
 };
+
+export const gameState = structuredClone(gameStateDefaults);
 
 // Port inventory state (initialized on game start)
 export const portInventory = {};
