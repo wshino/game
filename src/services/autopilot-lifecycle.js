@@ -202,16 +202,3 @@ export function stopAutopilotTimer() {
         autopilotTimerId = null;
     }
 }
-
-// CommonJS support for tests
-if (typeof module !== 'undefined' && module.exports) {
-    module.exports = {
-        startAutopilot,
-        stopAutopilot,
-        checkAutopilotTimeout,
-        setUICallbacks,
-        getRemainingAutopilotTime,
-        startAutopilotTimer,
-        stopAutopilotTimer
-    };
-}

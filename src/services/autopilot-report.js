@@ -131,11 +131,3 @@ export function simulateOfflineAutopilot(offlineMinutes, checkAutopilotTimeout, 
 
     return summary;
 }
-
-// CommonJS support for tests
-if (typeof module !== 'undefined' && module.exports) {
-    module.exports = {
-        generateAutopilotReport,
-        simulateOfflineAutopilot
-    };
-}
