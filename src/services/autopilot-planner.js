@@ -278,12 +278,3 @@ export function calculateOptimalPurchaseForDestination(destPortId) {
         foodNeeded
     };
 }
-
-// CommonJS support for tests
-if (typeof module !== 'undefined' && module.exports) {
-    module.exports = {
-        findBestTrade,
-        calculateOptimalPurchaseForDestination,
-        calculateTimeEfficiency
-    };
-}

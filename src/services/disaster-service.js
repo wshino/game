@@ -183,17 +183,3 @@ export function getAllActiveDisasters() {
     }
     return active;
 }
-
-// CommonJS support for tests
-if (typeof module !== 'undefined' && module.exports) {
-    module.exports = {
-        checkForDisaster,
-        triggerDisaster,
-        updateDisasters,
-        getDisasterPriceMultiplier,
-        getDisasterStockMultiplier,
-        getActiveDisaster,
-        clearDisaster,
-        getAllActiveDisasters
-    };
-}
