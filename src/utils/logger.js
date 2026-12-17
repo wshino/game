@@ -35,8 +35,3 @@ export function clearLog() {
     logDiv.innerHTML = '';
     gameState.logs = [];
 }
-
-// CommonJS support for tests
-if (typeof module !== 'undefined' && module.exports) {
-    module.exports = { addLog, clearLog };
-}
