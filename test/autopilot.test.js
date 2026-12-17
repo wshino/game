@@ -32,38 +32,41 @@ global.localStorage = {
 };
 
 // Load game module
-import * as game from '../game.js';
+import { gameState } from '../src/core/game-state.js';
+import { initializePortInventory } from '../src/services/port-service.js';
+import { findBestTrade } from '../src/services/autopilot-service.js';
+import { calculateSupplyCost } from '../src/services/supply-service.js';
 
 describe('Autopilot functionality', () => {
     beforeEach(() => {
         // Reset game state
-        game.gameState.gold = 1000;
-        game.gameState.currentPort = 'lisbon';
-        game.gameState.inventory = {};
-        game.gameState.autopilotActive = false;
-        game.gameState.autopilotStartTime = null;
-        game.gameState.autopilotDurationMinutes = 0;
-        game.gameState.autopilotReport = {
+        gameState.gold = 1000;
+        gameState.currentPort = 'lisbon';
+        gameState.inventory = {};
+        gameState.autopilotActive = false;
+        gameState.autopilotStartTime = null;
+        gameState.autopilotDurationMinutes = 0;
+        gameState.autopilotReport = {
             startGold: 0,
             startTime: 0,
             trades: [],
             voyages: [],
             totalProfit: 0
         };
-        game.initializePortInventory();
+        initializePortInventory();
     });
 
     it('autopilot state is initialized correctly', () => {
-        assert.strictEqual(game.gameState.autopilotActive, false);
-        assert.strictEqual(game.gameState.autopilotStartTime, null);
-        assert.strictEqual(game.gameState.autopilotDurationMinutes, 0);
-        assert.ok(game.gameState.autopilotReport);
-        assert.ok(Array.isArray(game.gameState.autopilotReport.trades));
-        assert.ok(Array.isArray(game.gameState.autopilotReport.voyages));
+        assert.strictEqual(gameState.autopilotActive, false);
+        assert.strictEqual(gameState.autopilotStartTime, null);
+        assert.strictEqual(gameState.autopilotDurationMinutes, 0);
+        assert.ok(gameState.autopilotReport);
+        assert.ok(Array.isArray(gameState.autopilotReport.trades));
+        assert.ok(Array.isArray(gameState.autopilotReport.voyages));
     });
 
     it('autopilot report structure is correct', () => {
-        const report = game.gameState.autopilotReport;
+        const report = gameState.autopilotReport;
         assert.strictEqual(typeof report.startGold, 'number');
         assert.strictEqual(typeof report.startTime, 'number');
         assert.strictEqual(typeof report.totalProfit, 'number');
@@ -72,21 +75,21 @@ describe('Autopilot functionality', () => {
     });
 
     it('game state includes all required autopilot fields', () => {
-        assert.ok('autopilotActive' in game.gameState);
-        assert.ok('autopilotStartTime' in game.gameState);
-        assert.ok('autopilotDurationMinutes' in game.gameState);
-        assert.ok('autopilotReport' in game.gameState);
+        assert.ok('autopilotActive' in gameState);
+        assert.ok('autopilotStartTime' in gameState);
+        assert.ok('autopilotDurationMinutes' in gameState);
+        assert.ok('autopilotReport' in gameState);
     });
 
     it('findBestTrade returns null when no profitable trade exists', () => {
         // Set gold very low so no trades are affordable
-        game.gameState.gold = 10;
-        game.gameState.currentPort = 'lisbon';
-        game.gameState.inventory = {};
+        gameState.gold = 10;
+        gameState.currentPort = 'lisbon';
+        gameState.inventory = {};
 
         // Mock getRemainingAutopilotTime function
         const mockGetRemainingTime = () => ({ remainingMinutes: 60, remainingGameDays: 100 });
-        const trade = game.findBestTrade(mockGetRemainingTime);
+        const trade = findBestTrade(mockGetRemainingTime);
 
         // Should return null (no trade) instead of random travel
         assert.strictEqual(trade, null);
@@ -94,10 +97,10 @@ describe('Autopilot functionality', () => {
 
     it('findBestTrade considers travel costs in profitability', () => {
         // Start with enough gold for trading
-        game.gameState.gold = 5000;
-        game.gameState.currentPort = 'lisbon';
-        game.gameState.inventory = {};
-        game.gameState.ship = {
+        gameState.gold = 5000;
+        gameState.currentPort = 'lisbon';
+        gameState.inventory = {};
+        gameState.ship = {
             name: 'カラベル船',
             capacity: 100,
             speed: 1,
@@ -106,7 +109,7 @@ describe('Autopilot functionality', () => {
 
         // Mock getRemainingAutopilotTime function
         const mockGetRemainingTime = () => ({ remainingMinutes: 60, remainingGameDays: 100 });
-        const trade = game.findBestTrade(mockGetRemainingTime);
+        const trade = findBestTrade(mockGetRemainingTime);
 
         // Should return a trade decision (prepare_voyage, buy, sell, or travel)
         // The key is that it should only return a trade if it's profitable after costs
@@ -136,21 +139,21 @@ describe('Autopilot functionality', () => {
 
     it('findBestTrade sells goods at current port if it is the best option', () => {
         // Set up scenario where we have goods at a good selling port
-        game.gameState.gold = 5000;
-        game.gameState.currentPort = 'nagasaki';  // Good for selling wine/cloth/spices
-        game.gameState.inventory = {
+        gameState.gold = 5000;
+        gameState.currentPort = 'nagasaki';  // Good for selling wine/cloth/spices
+        gameState.inventory = {
             wine: 10,  // Wine is expensive in Nagasaki (multiplier 1.8)
             food: 5,
             water: 5
         };
-        game.gameState.ship = {
+        gameState.ship = {
             name: 'カラベル船',
             capacity: 100,
             speed: 1,
             crew: 20
         };
         
-        const trade = game.findBestTrade();
+        const trade = findBestTrade();
         
         // Should decide to sell or potentially travel to an even better port
         assert.ok(trade !== null);
@@ -164,8 +167,8 @@ describe('Autopilot functionality', () => {
     });
 
     it('calculateSupplyCost helper function works correctly', () => {
-        game.gameState.currentPort = 'lisbon';
-        game.gameState.ship = {
+        gameState.currentPort = 'lisbon';
+        gameState.ship = {
             name: 'カラベル船',
             capacity: 100,
             speed: 1,
@@ -173,14 +176,14 @@ describe('Autopilot functionality', () => {
         };
         
         // Calculate supply cost for a 5-day voyage
-        const cost = game.calculateSupplyCost(5);
+        const cost = calculateSupplyCost(5);
         
         // Should be a positive number
         assert.ok(cost > 0);
         assert.strictEqual(typeof cost, 'number');
         
         // Cost should increase with more days
-        const cost10Days = game.calculateSupplyCost(10);
+        const cost10Days = calculateSupplyCost(10);
         assert.ok(cost10Days > cost);
     });
 });

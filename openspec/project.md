@@ -17,7 +17,7 @@ A browser-based trading simulation game themed around the Age of Discovery. Play
 ```
 /
 ├── index.html          # Main game page
-├── game.js            # Core game logic
+├── src/               # Game modules (entry: src/game.js)
 ├── style.css          # Styling and animations
 ├── package.json       # Project metadata
 ├── README.md          # Project documentation
