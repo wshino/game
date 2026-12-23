@@ -178,7 +178,6 @@ export function calculateOptimalPurchaseForDestination(destPortId) {
     const foodPrice = goods.food.basePrice * portPrices[currentPortId].food;
     const actualSupplyCost = Math.ceil(waterNeeded * waterPrice + foodNeeded * foodPrice);
 
-    // 3. Reserve space for supplies
     const suppliesSpace = waterNeeded + foodNeeded;
     const cargoSpace = getCargoSpace() - suppliesSpace;
 
@@ -265,7 +264,6 @@ export function calculateOptimalPurchaseForDestination(destPortId) {
         return null;
     }
 
-    // 8. Calculate time efficiency
     const timeEfficiency = calculateTimeEfficiency(totalProfit, estimatedDays);
 
     return {

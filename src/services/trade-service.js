@@ -132,7 +132,6 @@ export function sellAllGood(goodId) {
     updateAll();
 }
 
-// Upgrade ship
 export function upgradeShip(shipIndex) {
     const newShip = shipUpgrades[shipIndex];
 

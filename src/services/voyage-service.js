@@ -39,7 +39,6 @@ export function startVoyage(destinationPortId) {
     const baseDays = portDistances[gameState.currentPort][destinationPortId];
     const estimatedDays = Math.max(1, Math.round(baseDays / gameState.ship.speed));
 
-    // Check supplies
     const suppliesCheck = hasEnoughSupplies(estimatedDays);
     if (!suppliesCheck.hasEnough) {
         addLog(`❌ 物資が不足しています！`);
@@ -419,7 +418,6 @@ export function updateShipPosition(progress) {
     // Get the sea route with waypoints
     const route = getSeaRoute(fromPortId, toPortId);
 
-    // Calculate total route length
     let totalLength = 0;
     const segmentLengths = [];
     for (let i = 0; i < route.length - 1; i++) {
@@ -586,7 +584,6 @@ export function simulateVoyage(destinationPortId, estimatedDays) {
             voyageSpeedElement.textContent = `${Math.round(currentWeather.speedMultiplier * 100)}%`;
         }
 
-        // Update weather effect
         const weatherEffect = document.getElementById('voyage-weather-effect');
         if (weatherEffect) {
             weatherEffect.className = 'weather-effect ' + currentWeather.id;
@@ -773,7 +770,6 @@ export function selectDestination(portId) {
     }
 }
 
-// Start voyage to selected destination
 export function startSelectedVoyage() {
     if (!gameState.selectedDestination) {
         addLog('❌ 航海先が選択されていません');
@@ -789,7 +785,6 @@ export function startSelectedVoyage() {
     startVoyage(destinationPortId);
 }
 
-// Cancel selected destination
 export function cancelDestination() {
     if (gameState.selectedDestination) {
         addLog(`🚫 ${ports[gameState.selectedDestination].name}への航海を取り消しました`);

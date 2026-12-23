@@ -23,7 +23,6 @@ export function setUICallbacks(updateAllFn, saveGameFn, showAutopilotReportFn) {
     setExecutorCallbacks(updateAllFn, saveGameFn);
 }
 
-// Get remaining autopilot time
 export function getRemainingAutopilotTime() {
     if (!gameState.autopilotActive) {
         return { remainingMinutes: 0, remainingGameDays: 0 };
@@ -62,7 +61,6 @@ export function checkAutopilotTimeout() {
     return false;
 }
 
-// Start autopilot mode
 export function startAutopilot(durationHours) {
     if (gameState.isVoyaging) {
         addLog('❌ 航海中はオートパイロットを開始できません');
@@ -102,7 +100,6 @@ export function startAutopilot(durationHours) {
     runAutopilotCycle(checkAutopilotTimeout, executorWithDeps);
 }
 
-// Stop autopilot mode
 export function stopAutopilot(isAutoStop = false) {
     if (!gameState.autopilotActive) {
         return;
