@@ -186,14 +186,14 @@ export function calculateOptimalPurchaseForDestination(destPortId) {
         return null;
     }
 
-    // 4. Calculate available money for goods (after supplies and safety reserve)
+    // 3. Calculate available money for goods (after supplies and safety reserve)
     const availableMoney = Math.max(0, gameState.gold - actualSupplyCost - AUTOPILOT_CONFIG.SAFETY_RESERVE);
 
     if (availableMoney <= 0) {
         return null;
     }
 
-    // 5. Build list of goods with their profit margins at destination
+    // 4. Build list of goods with their profit margins at destination
     const goodsWithProfit = [];
     for (const goodId in goods) {
         if (goodId === 'food' || goodId === 'water') continue;
@@ -223,7 +223,7 @@ export function calculateOptimalPurchaseForDestination(destPortId) {
     // Sort by profit per unit (greedy approach for knapsack problem)
     goodsWithProfit.sort((a, b) => b.profitPerUnit - a.profitPerUnit);
 
-    // 6. Fill cargo with most profitable goods (greedy knapsack)
+    // 5. Fill cargo with most profitable goods (greedy knapsack)
     let remainingSpace = Math.floor(cargoSpace * AUTOPILOT_CONFIG.CARGO_UTILIZATION_RATIO);
     let remainingMoney = availableMoney * AUTOPILOT_CONFIG.CARGO_UTILIZATION_RATIO;
     const goodsToBuy = [];
@@ -257,7 +257,7 @@ export function calculateOptimalPurchaseForDestination(destPortId) {
         }
     }
 
-    // 7. Calculate total profit (revenue - purchase cost - supply cost)
+    // 6. Calculate total profit (revenue - purchase cost - supply cost)
     const totalProfit = totalRevenue - totalPurchaseCost - actualSupplyCost;
 
     if (goodsToBuy.length === 0) {
