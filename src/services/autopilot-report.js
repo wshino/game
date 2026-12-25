@@ -3,7 +3,6 @@ import { refreshPortInventory } from './port-service.js';
 import { consumeSupplies } from './supply-service.js';
 import { addLog } from '../utils/logger.js';
 
-// Generate autopilot report
 export function generateAutopilotReport() {
     const endGold = gameState.gold;
     const profit = endGold - gameState.autopilotReport.startGold;

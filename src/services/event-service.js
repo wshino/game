@@ -221,7 +221,6 @@ function processShipwreckEvent(choiceId, result) {
             result.messages.push('💥 探索中に船体が損傷した！');
             result.messages.push(`🔧 耐久度が${damage}低下`);
         } else if (rand < 0.5) {
-            // Found gold
             const goldFound = Math.floor(500 + Math.random() * 2000);
             result.goldChange = goldFound;
             gameState.gold += goldFound;
@@ -454,7 +453,6 @@ export function getRandomTreasure(minRarity = null) {
     return validTreasures[0];
 }
 
-// Add treasure to inventory
 export function addTreasure(treasureId) {
     if (!gameState.treasures[treasureId]) {
         gameState.treasures[treasureId] = 0;
@@ -489,7 +487,6 @@ function applyPassiveTreasureEffect(treasure) {
     }
 }
 
-// Use a treasure item
 export function useTreasure(treasureId) {
     if (!gameState.treasures[treasureId] || gameState.treasures[treasureId] <= 0) {
         return { success: false, message: 'このアイテムを持っていない' };
@@ -551,7 +548,6 @@ export function useTreasure(treasureId) {
     return result;
 }
 
-// Apply durability damage to ship
 export function applyDurabilityDamage(amount) {
     gameState.ship.durability = Math.max(0, gameState.ship.durability - amount);
 
@@ -604,7 +600,6 @@ export function getEffectiveSpeed() {
     return speed;
 }
 
-// Lose random cargo
 function loseRandomCargo(percentage) {
     const lost = {};
 
@@ -624,9 +619,7 @@ function loseRandomCargo(percentage) {
     return lost;
 }
 
-// Show event modal
 export function showEventModal(event, onChoice) {
-    // Remove any existing modal
     const existingModal = document.getElementById('event-modal');
     if (existingModal) {
         existingModal.remove();
@@ -668,7 +661,6 @@ export function showEventModal(event, onChoice) {
     });
 }
 
-// Show event result modal
 export function showEventResultModal(result, onClose) {
     const modal = document.createElement('div');
     modal.id = 'event-result-modal';

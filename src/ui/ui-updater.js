@@ -15,7 +15,6 @@ export function setUICallbacks(updateAutopilotUIFn) {
     updateAutopilotUI = updateAutopilotUIFn;
 }
 
-// Update status bar
 export function updateStatusBar() {
     document.getElementById('gold').textContent = gameState.gold.toLocaleString();
     document.getElementById('ship-name').textContent = gameState.ship.name;
@@ -37,7 +36,6 @@ export function updateStatusBar() {
     updateCurrentPortDisaster();
 }
 
-// Update disaster display for current port
 export function updateCurrentPortDisaster() {
     const disasterContainer = document.getElementById('disaster-container');
     if (!disasterContainer) return;
@@ -71,7 +69,6 @@ export function updateCurrentPortDisaster() {
     `;
 }
 
-// Update ship durability display
 export function updateDurabilityDisplay() {
     const durabilityContainer = document.getElementById('durability-container');
     if (!durabilityContainer) return;
@@ -128,7 +125,6 @@ export function updateTreasures() {
     }
 }
 
-// Update repair button
 export function updateRepairButton() {
     const repairContainer = document.getElementById('repair-container');
     if (!repairContainer) return;
@@ -157,7 +153,6 @@ export function updateRepairButton() {
     }
 }
 
-// Update inventory display
 export function updateInventory() {
     const inventoryDiv = document.getElementById('inventory');
     inventoryDiv.innerHTML = '';
@@ -212,7 +207,6 @@ export function updateInventory() {
     }
 }
 
-// Update trade goods display
 export function updateTradeGoods() {
     const tradeDiv = document.getElementById('trade-goods');
     tradeDiv.innerHTML = '';
@@ -243,7 +237,6 @@ export function updateTradeGoods() {
     }
 }
 
-// Update ports display
 export function updatePorts() {
     const portsDiv = document.getElementById('ports');
     portsDiv.innerHTML = '';
@@ -411,7 +404,6 @@ export function updatePorts() {
     }
 }
 
-// Update upgrades display
 export function updateUpgrades() {
     const upgradesDiv = document.getElementById('upgrades');
     upgradesDiv.innerHTML = '';
@@ -448,7 +440,6 @@ export function updateUpgrades() {
     }
 }
 
-// Update all UI elements
 export function updateAll() {
     updateStatusBar();
     updateInventory();
