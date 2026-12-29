@@ -1,63 +1,7 @@
 // Game Balance Simulation Script
-// このスクリプトはゲームバランスを包括的にテストします
-
-// ゲームデータの定義（game.jsから）
-const ports = {
-    lisbon: { name: 'リスボン', size: 'large' },
-    seville: { name: 'セビリア', size: 'large' },
-    venice: { name: 'ヴェネツィア', size: 'very_large' },
-    alexandria: { name: 'アレクサンドリア', size: 'medium' },
-    calicut: { name: 'カリカット', size: 'medium' },
-    malacca: { name: 'マラッカ', size: 'medium' },
-    nagasaki: { name: '長崎', size: 'small' }
-};
-
-const goods = {
-    wine: { name: 'ワイン', basePrice: 50 },
-    cloth: { name: '織物', basePrice: 80 },
-    spices: { name: '香辛料', basePrice: 150 },
-    silk: { name: '絹', basePrice: 200 },
-    gold_ore: { name: '金鉱石', basePrice: 300 },
-    porcelain: { name: '陶器', basePrice: 120 },
-    tea: { name: '茶', basePrice: 100 },
-    silver: { name: '銀', basePrice: 250 },
-    food: { name: '食糧', basePrice: 2 },
-    water: { name: '水', basePrice: 1 }
-};
-
-const portDistances = {
-    lisbon: { lisbon: 0, seville: 2, venice: 5, alexandria: 7, calicut: 15, malacca: 20, nagasaki: 30 },
-    seville: { lisbon: 2, seville: 0, venice: 5, alexandria: 6, calicut: 14, malacca: 19, nagasaki: 29 },
-    venice: { lisbon: 5, seville: 5, venice: 0, alexandria: 3, calicut: 12, malacca: 17, nagasaki: 27 },
-    alexandria: { lisbon: 7, seville: 6, venice: 3, alexandria: 0, calicut: 10, malacca: 15, nagasaki: 25 },
-    calicut: { lisbon: 15, seville: 14, venice: 12, alexandria: 10, calicut: 0, malacca: 5, nagasaki: 15 },
-    malacca: { lisbon: 20, seville: 19, venice: 17, alexandria: 15, calicut: 5, malacca: 0, nagasaki: 10 },
-    nagasaki: { lisbon: 30, seville: 29, venice: 27, alexandria: 25, calicut: 15, malacca: 10, nagasaki: 0 }
-};
-
-const inventorySettings = {
-    small: { maxStock: 30, refreshRate: 3 },
-    medium: { maxStock: 60, refreshRate: 5 },
-    large: { maxStock: 100, refreshRate: 8 },
-    very_large: { maxStock: 150, refreshRate: 12 }
-};
-
-const portPrices = {
-    lisbon: { wine: 0.8, cloth: 1.0, spices: 2.0, silk: 1.8, gold_ore: 1.5, porcelain: 1.5, tea: 1.6, silver: 1.4, food: 1.0, water: 1.0 },
-    seville: { wine: 0.9, cloth: 0.9, spices: 1.8, silk: 1.7, gold_ore: 0.7, porcelain: 1.6, tea: 1.5, silver: 1.3, food: 0.9, water: 0.9 },
-    venice: { wine: 1.1, cloth: 0.7, spices: 1.5, silk: 1.3, gold_ore: 1.6, porcelain: 1.4, tea: 1.4, silver: 1.5, food: 1.1, water: 1.0 },
-    alexandria: { wine: 1.2, cloth: 1.1, spices: 0.9, silk: 1.2, gold_ore: 1.4, porcelain: 1.3, tea: 1.2, silver: 1.4, food: 1.2, water: 1.3 },
-    calicut: { wine: 1.5, cloth: 1.3, spices: 0.6, silk: 1.0, gold_ore: 1.3, porcelain: 1.2, tea: 0.9, silver: 1.2, food: 1.0, water: 1.1 },
-    malacca: { wine: 1.6, cloth: 1.4, spices: 0.8, silk: 0.9, gold_ore: 1.2, porcelain: 1.0, tea: 0.8, silver: 1.1, food: 1.1, water: 1.2 },
-    nagasaki: { wine: 1.8, cloth: 1.5, spices: 1.3, silk: 0.7, gold_ore: 1.5, porcelain: 0.8, tea: 0.7, silver: 0.6, food: 1.3, water: 1.2 }
-};
-
-const shipUpgrades = [
-    { name: 'カラベル船', capacity: 100, speed: 1, cost: 0, crew: 20 },
-    { name: 'キャラック船', capacity: 200, speed: 1.2, cost: 5000, crew: 40 },
-    { name: 'ガレオン船', capacity: 300, speed: 1.5, cost: 15000, crew: 60 },
-    { name: '東インド会社船', capacity: 500, speed: 2, cost: 50000, crew: 100 }
-];
+import { ports, goods, portDistances, inventorySettings, portPrices, shipUpgrades } from './src/core/constants.js';
+import { gameState } from './src/core/game-state.js';
+import { SUPPLY_PER_CREW_PER_DAY } from './src/services/supply-service.js';
 
 // シミュレーション用のゲーム状態クラス
 class GameSimulator {
@@ -66,7 +10,7 @@ class GameSimulator {
     }
 
     reset() {
-        this.gold = 1000;
+        this.gold = gameState.gold;
         this.currentPort = 'lisbon';
         this.inventory = {};
         this.ship = { ...shipUpgrades[0] };
@@ -121,8 +65,8 @@ class GameSimulator {
     calculateRequiredSupplies(days) {
         const crew = this.ship.crew;
         return {
-            food: Math.ceil(crew * days * 0.08),
-            water: Math.ceil(crew * days * 0.08)
+            food: Math.ceil(crew * days * SUPPLY_PER_CREW_PER_DAY),
+            water: Math.ceil(crew * days * SUPPLY_PER_CREW_PER_DAY)
         };
     }
 
@@ -892,12 +836,6 @@ function runAllTests() {
     return results;
 }
 
-// Node.js環境で実行
-if (typeof module !== 'undefined' && module.exports) {
-    module.exports = { GameSimulator, runAllTests };
-}
-
-// ブラウザまたは直接実行の場合
 if (typeof window === 'undefined') {
     runAllTests();
 }
