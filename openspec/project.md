@@ -8,7 +8,7 @@ A browser-based trading simulation game themed around the Age of Discovery. Play
 
 - **Frontend**: Pure HTML5, CSS3, JavaScript (ES6+)
 - **No Framework**: Vanilla JavaScript implementation
-- **Storage**: No persistence (resets on page reload)
+- **Storage**: localStorage (`daikokaiGameSave`), restored on page reload
 - **Deployment**: GitHub Pages
 - **Node.js**: v20+ (for development tooling only)
 
@@ -61,7 +61,7 @@ A browser-based trading simulation game themed around the Age of Discovery. Play
 - **Dynamic Pricing**: Prices fluctuate ±10% in real-time
 - **Travel Costs**: Based on distance and ship speed
 - **Autopilot**: Automated trading between ports
-- **Starting Capital**: 1000 Gold
+- **Starting Capital**: 1100 Gold
 
 ## Coding Conventions
 
@@ -95,7 +95,7 @@ A browser-based trading simulation game themed around the Age of Discovery. Play
 2. For new features, create proposal in `openspec/changes/`
 3. Implement changes following specifications
 4. Update specs to reflect implementation
-5. Test in browser (no automated tests currently)
+5. Run `npm test`
 6. Commit and push to feature branch
 7. Create PR for review
 
@@ -112,7 +112,7 @@ Refer to `BALANCE_REPORT.md` for:
 - Ship upgrades: ✓ Implemented
 - Autopilot feature: ✓ Implemented
 - Autopilot persistence: ✓ Implemented (continues when browser closed or page reloaded)
-- Save/Load system: ✗ Not implemented (intentional)
+- Save/Load system: ✓ Implemented
 
 ## Language
 
