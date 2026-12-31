@@ -11,41 +11,33 @@ import * as calculations from './utils/calculations.js';
 
 // Services
 import { initializePortInventory, getPortStock, reducePortStock } from './services/port-service.js';
-import { saveGame, loadGame, clearSave, restOneDay, setUICallbacks as setSaveUICallbacks } from './services/save-service.js';
+import { saveGame, loadGame, clearSave, restOneDay } from './services/save-service.js';
 import { calculateRequiredSupplies, calculateSupplyCost } from './services/supply-service.js';
-import { buyGood, buyAllGood, sellGood, sellAllGood, upgradeShip, travelTo, setUICallbacks as setTradeUICallbacks } from './services/trade-service.js';
+import { buyGood, buyAllGood, sellGood, sellAllGood, upgradeShip, travelTo } from './services/trade-service.js';
 import {
     selectDestination,
     startSelectedVoyage,
     cancelDestination,
     startVoyage,
-    showVoyageModalInProgress,
-    setUICallbacks as setVoyageUICallbacks
+    showVoyageModalInProgress
 } from './services/voyage-service.js';
-import {
-    startAutopilot,
-    stopAutopilot,
-    setUICallbacks as setAutopilotUICallbacks
-} from './services/autopilot-service.js';
-import {
-    setEventUICallbacks,
-    useTreasure,
-    repairShip
-} from './services/event-service.js';
+import { startAutopilot, stopAutopilot } from './services/autopilot-service.js';
+import { useTreasure, repairShip } from './services/event-service.js';
+import { setUICallbacks } from './services/ui-callbacks.js';
 
 // UI
-import { updateAll, setUICallbacks as setUIUpdaterCallbacks } from './ui/ui-updater.js';
+import { updateAll } from './ui/ui-updater.js';
 import { updateAutopilotUI, showAutopilotReport, closeAutopilotReport, toggleAutopilot } from './ui/autopilot-ui.js';
 
 // Initialize game
 function initGame() {
-    // Set up UI callbacks for all modules
-    setSaveUICallbacks(updateAll, showVoyageModalInProgress);
-    setTradeUICallbacks(updateAll);
-    setVoyageUICallbacks(updateAll, saveGame);
-    setAutopilotUICallbacks(updateAll, saveGame, showAutopilotReport);
-    setUIUpdaterCallbacks(updateAutopilotUI);
-    setEventUICallbacks(updateAll, saveGame);
+    setUICallbacks({
+        updateAll,
+        saveGame,
+        showVoyageModalInProgress,
+        showAutopilotReport,
+        updateAutopilotUI
+    });
 
     // バージョン表示
     const versionElement = document.getElementById('version-display');

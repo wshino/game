@@ -4,14 +4,7 @@ import { getPrice, getCargoSpace, getCargoUsed } from '../utils/calculations.js'
 import { getPortStock, reducePortStock } from './port-service.js';
 import { addLog } from '../utils/logger.js';
 import { saveGame } from './save-service.js';
-
-// UI callback functions
-let updateAll;
-
-// Set UI callback functions (call this from main game initialization)
-export function setUICallbacks(updateAllFn) {
-    updateAll = updateAllFn;
-}
+import { ui } from './ui-callbacks.js';
 
 // Buy a single unit of a good
 export function buyGood(goodId) {
@@ -40,7 +33,7 @@ export function buyGood(goodId) {
     const good = goods[goodId];
     addLog(`✅ ${good.emoji} ${good.name}を${price}Gで購入しました。(残り在庫: ${getPortStock(gameState.currentPort, goodId)})`);
 
-    updateAll();
+    ui.updateAll?.();
 }
 
 // Buy all possible units of a good
@@ -82,7 +75,7 @@ export function buyAllGood(goodId) {
 
     addLog(`✅ ${good.emoji} ${good.name}を${maxCanBuy}個、合計${totalCost}Gで購入しました。(残り在庫: ${getPortStock(gameState.currentPort, goodId)})`);
 
-    updateAll();
+    ui.updateAll?.();
 }
 
 // Sell a single unit of a good
@@ -104,7 +97,7 @@ export function sellGood(goodId) {
     goldElement.classList.add('gold-animation');
     setTimeout(() => goldElement.classList.remove('gold-animation'), 500);
 
-    updateAll();
+    ui.updateAll?.();
 }
 
 // Sell all units of a good
@@ -129,7 +122,7 @@ export function sellAllGood(goodId) {
     goldElement.classList.add('gold-animation');
     setTimeout(() => goldElement.classList.remove('gold-animation'), 500);
 
-    updateAll();
+    ui.updateAll?.();
 }
 
 // Upgrade ship
@@ -154,7 +147,7 @@ export function upgradeShip(shipIndex) {
     addLog(`📦 新しい積載量: ${newShip.capacity} / 速度: ${newShip.speed}x`);
 
     saveGame(); // Important action - save immediately
-    updateAll();
+    ui.updateAll?.();
 }
 
 // Travel to a port (wrapper for startVoyage)
