@@ -4,6 +4,13 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 
 const SRC_DIR = new URL('../src/', import.meta.url).pathname;
+const ROOT_DIR = new URL('../', import.meta.url).pathname;
+
+function listRootScripts() {
+    return readdirSync(ROOT_DIR)
+        .filter(entry => entry.endsWith('.js'))
+        .map(entry => join(ROOT_DIR, entry));
+}
 
 function listJsFiles(dir) {
     const files = [];
@@ -18,10 +25,10 @@ function listJsFiles(dir) {
     return files;
 }
 
-test('src の全モジュールが ESM だけで書かれている', () => {
-    const offenders = listJsFiles(SRC_DIR)
+test('src と直下のスクリプトが ESM だけで書かれている', () => {
+    const offenders = [...listJsFiles(SRC_DIR), ...listRootScripts()]
         .filter(file => /^\s*(module\.exports|exports\.)/m.test(readFileSync(file, 'utf8')))
-        .map(file => relative(SRC_DIR, file));
+        .map(file => relative(ROOT_DIR, file));
 
     assert.deepStrictEqual(
         offenders,

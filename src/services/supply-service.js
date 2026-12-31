@@ -3,12 +3,15 @@ import { goods, portPrices } from '../core/constants.js';
 import { getPrice, getCargoSpace } from '../utils/calculations.js';
 import { getPortStock, reducePortStock } from './port-service.js';
 
+// Tuned for early game progression
+export const SUPPLY_PER_CREW_PER_DAY = 0.07;
+
 // Calculate required supplies for a voyage
 export function calculateRequiredSupplies(days) {
     const crew = gameState.ship.crew;
     return {
-        food: Math.ceil(crew * days * 0.07), // 0.07 units per crew per day (balanced for better early game progression)
-        water: Math.ceil(crew * days * 0.07)
+        food: Math.ceil(crew * days * SUPPLY_PER_CREW_PER_DAY),
+        water: Math.ceil(crew * days * SUPPLY_PER_CREW_PER_DAY)
     };
 }
 
