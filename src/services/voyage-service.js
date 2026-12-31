@@ -5,16 +5,7 @@ import { refreshPortInventory } from './port-service.js';
 import { calculateRequiredSupplies, hasEnoughSupplies, consumeSupplies, autoSupplyForVoyage } from './supply-service.js';
 import { checkForRandomEvent, processEventChoice, showEventModal, showEventResultModal, getEffectiveSpeed, applyDurabilityDamage } from './event-service.js';
 import { checkForDisaster, triggerDisaster, updateDisasters, getActiveDisaster } from './disaster-service.js';
-
-// UI callback functions
-let updateAll;
-let saveGame;
-
-// Set UI callback functions (call this from main game initialization)
-export function setUICallbacks(updateAllFn, saveGameFn) {
-    updateAll = updateAllFn;
-    saveGame = saveGameFn;
-}
+import { ui } from './ui-callbacks.js';
 
 // Get random weather based on probabilities
 export function getRandomWeather() {
@@ -63,7 +54,7 @@ export function startVoyage(destinationPortId) {
     addLog(`⛵ ${newPort}に向けて出港します！`);
 
     // Save immediately to persist voyage state
-    saveGame();
+    ui.saveGame?.();
 
     // Show voyage modal
     showVoyageModal(oldPort, newPort, destinationPortId, estimatedDays);
@@ -518,7 +509,7 @@ export function simulateVoyage(destinationPortId, estimatedDays) {
                 if (delay > 0) {
                     gameState.voyageActualDays += delay;
                     addVoyageLog(`⚠️ ${currentWeather.name}の影響で到着が遅れています`);
-                    saveGame(); // Save updated voyage state
+                    ui.saveGame?.(); // Save updated voyage state
                 }
             }
         }
@@ -562,7 +553,7 @@ export function simulateVoyage(destinationPortId, estimatedDays) {
                     // Show result modal
                     showEventResultModal(result, () => {
                         voyagePaused = false;
-                        saveGame();
+                        ui.saveGame?.();
                     });
                 });
 
@@ -701,9 +692,7 @@ export function completeVoyage(destinationPortId, actualDays) {
         if (modal) {
             modal.remove();
         }
-        if (updateAll) {
-            updateAll();
-        }
+        ui.updateAll?.();
     }, 2000);
 }
 
@@ -768,9 +757,7 @@ export function selectDestination(portId) {
         addLog(`💡 資金、積載量、または港の在庫を確認してください`);
     }
 
-    if (updateAll) {
-        updateAll();
-    }
+    ui.updateAll?.();
 }
 
 // Start voyage to selected destination
@@ -794,8 +781,6 @@ export function cancelDestination() {
     if (gameState.selectedDestination) {
         addLog(`🚫 ${ports[gameState.selectedDestination].name}への航海を取り消しました`);
         gameState.selectedDestination = null;
-        if (updateAll) {
-            updateAll();
-        }
+        ui.updateAll?.();
     }
 }

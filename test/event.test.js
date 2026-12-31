@@ -6,8 +6,8 @@ installDom();
 
 import { gameState } from '../src/core/game-state.js';
 import { RANDOM_EVENTS, TREASURES, RARITY_CONFIG, goods } from '../src/core/constants.js';
+import { setUICallbacks } from '../src/services/ui-callbacks.js';
 import {
-    setEventUICallbacks,
     checkForRandomEvent,
     processEventChoice,
     getRandomTreasure,
@@ -45,8 +45,7 @@ describe('Event Service', () => {
         };
         gameState.portInvestments = {};
 
-        // Set up mock callbacks
-        setEventUICallbacks(() => {}, () => {});
+        setUICallbacks({ updateAll: () => {}, saveGame: () => {} });
     });
 
     describe('checkForRandomEvent', () => {

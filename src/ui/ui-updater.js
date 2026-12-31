@@ -6,14 +6,7 @@ import { calculateRequiredSupplies, hasEnoughSupplies } from '../services/supply
 import { saveGameDebounced } from '../services/save-service.js';
 import { useTreasure, repairShip } from '../services/event-service.js';
 import { getActiveDisaster, getAllActiveDisasters } from '../services/disaster-service.js';
-
-// Callback functions that will be set from main game file
-let updateAutopilotUI;
-
-// Set callback functions (call this from main game initialization)
-export function setUICallbacks(updateAutopilotUIFn) {
-    updateAutopilotUI = updateAutopilotUIFn;
-}
+import { ui } from '../services/ui-callbacks.js';
 
 // Update status bar
 export function updateStatusBar() {
@@ -457,9 +450,7 @@ export function updateAll() {
     updateUpgrades();
     updateTreasures();
     updateRepairButton();
-    if (updateAutopilotUI) {
-        updateAutopilotUI();
-    }
+    ui.updateAutopilotUI?.();
     saveGameDebounced(); // Debounced auto-save to improve performance
 }
 
