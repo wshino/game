@@ -1,70 +1,15 @@
 import { test, describe, beforeEach } from 'node:test';
 import assert from 'node:assert';
+import { installDom, domOperations } from './helpers/dom.mjs';
 
-// Mock localStorage and DOM APIs
-global.localStorage = {
-    data: {},
-    getItem(key) {
-        return this.data[key] || null;
-    },
-    setItem(key, value) {
-        this.data[key] = value;
-    },
-    removeItem(key) {
-        delete this.data[key];
-    },
-    clear() {
-        this.data = {};
-    }
-};
+installDom();
 
-// Track DOM operations for testing
-const domOperations = {
-    classChanges: [],
-    reset() {
-        this.classChanges = [];
-    }
-};
-
-global.document = {
-    getElementById: (id) => ({
-        textContent: '',
-        innerHTML: '',
-        appendChild: () => {},
-        scrollTop: 0,
-        scrollHeight: 0,
-        classList: {
-            add: (cls) => { domOperations.classChanges.push({ action: 'add', class: cls }); },
-            remove: (cls) => { domOperations.classChanges.push({ action: 'remove', class: cls }); }
-        }
-    }),
-    querySelector: () => ({
-        textContent: '',
-        innerHTML: '',
-        appendChild: () => {},
-        style: {}
-    }),
-    createElement: () => ({
-        textContent: '',
-        innerHTML: '',
-        appendChild: () => {},
-        style: {}
-    }),
-    body: {
-        appendChild: () => {}
-    }
-};
-
-global.window = {
-    addEventListener: () => {}
-};
-
-// Import modules
 import { gameState } from '../src/core/game-state.js';
 import { goods, shipUpgrades } from '../src/core/constants.js';
 import { initializePortInventory, getPortStock, reducePortStock } from '../src/services/port-service.js';
 import { getPrice, getCargoUsed, getCargoSpace } from '../src/utils/calculations.js';
-import { buyGood, buyAllGood, sellGood, sellAllGood, upgradeShip, setUICallbacks } from '../src/services/trade-service.js';
+import { buyGood, buyAllGood, sellGood, sellAllGood, upgradeShip } from '../src/services/trade-service.js';
+import { setUICallbacks } from '../src/services/ui-callbacks.js';
 
 // Mock updateAll function
 let updateAllCalled = false;
@@ -93,8 +38,7 @@ describe('Trade Service', () => {
         updateAllCalled = false;
         domOperations.reset();
 
-        // Set UI callbacks
-        setUICallbacks(mockUpdateAll);
+        setUICallbacks({ updateAll: mockUpdateAll });
     });
 
     describe('buyGood', () => {

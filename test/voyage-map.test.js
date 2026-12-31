@@ -1,73 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert';
+import { installSvgDom } from './helpers/dom.mjs';
 
-// Mock DOM APIs for SVG
-const createMockSVGElement = (tagName) => {
-    const attributes = {};
-    const children = [];
-    return {
-        tagName,
-        attributes,
-        children,
-        setAttribute(name, value) {
-            attributes[name] = value;
-        },
-        getAttribute(name) {
-            return attributes[name];
-        },
-        appendChild(child) {
-            children.push(child);
-        },
-        get textContent() {
-            return attributes._textContent || '';
-        },
-        set textContent(value) {
-            attributes._textContent = value;
-        }
-    };
-};
+installSvgDom();
 
-// Mock document with SVG support
-global.document = {
-    mockElements: {},
-    getElementById(id) {
-        if (!this.mockElements[id]) {
-            this.mockElements[id] = createMockSVGElement('div');
-            this.mockElements[id].id = id;
-        }
-        return this.mockElements[id];
-    },
-    querySelector: () => createMockSVGElement('div'),
-    createElement: (tag) => createMockSVGElement(tag),
-    createElementNS: (ns, tag) => createMockSVGElement(tag),
-    body: {
-        appendChild: () => {},
-        children: []
-    }
-};
-
-// Mock localStorage
-global.localStorage = {
-    data: {},
-    getItem(key) {
-        return this.data[key] || null;
-    },
-    setItem(key, value) {
-        this.data[key] = value;
-    },
-    clear() {
-        this.data = {};
-    }
-};
-
-global.window = {
-    addEventListener: () => {}
-};
-
-// Clear localStorage before loading the game module
-global.localStorage.clear();
-
-// Import game module
 import * as game from '../game.js';
 
 test('港に正しい座標が定義されている', () => {

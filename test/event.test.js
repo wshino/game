@@ -1,66 +1,13 @@
 import { test, describe, beforeEach } from 'node:test';
 import assert from 'node:assert';
+import { installDom } from './helpers/dom.mjs';
 
-// Mock localStorage and DOM APIs
-global.localStorage = {
-    data: {},
-    getItem(key) {
-        return this.data[key] || null;
-    },
-    setItem(key, value) {
-        this.data[key] = value;
-    },
-    removeItem(key) {
-        delete this.data[key];
-    },
-    clear() {
-        this.data = {};
-    }
-};
+installDom();
 
-global.document = {
-    getElementById: () => ({
-        textContent: '',
-        innerHTML: '',
-        appendChild: () => {},
-        remove: () => {},
-        scrollTop: 0,
-        scrollHeight: 0,
-        classList: {
-            add: () => {},
-            remove: () => {}
-        },
-        querySelectorAll: () => []
-    }),
-    querySelector: () => ({
-        textContent: '',
-        innerHTML: '',
-        appendChild: () => {},
-        style: {}
-    }),
-    createElement: () => ({
-        textContent: '',
-        innerHTML: '',
-        appendChild: () => {},
-        remove: () => {},
-        style: {},
-        querySelectorAll: () => [],
-        querySelector: () => ({ addEventListener: () => {} })
-    }),
-    body: {
-        appendChild: () => {}
-    }
-};
-
-global.window = {
-    addEventListener: () => {}
-};
-
-// Import modules
 import { gameState } from '../src/core/game-state.js';
 import { RANDOM_EVENTS, TREASURES, RARITY_CONFIG, goods } from '../src/core/constants.js';
+import { setUICallbacks } from '../src/services/ui-callbacks.js';
 import {
-    setEventUICallbacks,
     checkForRandomEvent,
     processEventChoice,
     getRandomTreasure,
@@ -98,8 +45,7 @@ describe('Event Service', () => {
         };
         gameState.portInvestments = {};
 
-        // Set up mock callbacks
-        setEventUICallbacks(() => {}, () => {});
+        setUICallbacks({ updateAll: () => {}, saveGame: () => {} });
     });
 
     describe('checkForRandomEvent', () => {
