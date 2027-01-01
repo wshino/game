@@ -4,10 +4,13 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { gameState } from '../src/core/game-state.js';
 
-const project = readFileSync(
-    fileURLToPath(new URL('../openspec/project.md', import.meta.url)),
+const readDoc = (rel) => readFileSync(
+    fileURLToPath(new URL(`../${rel}`, import.meta.url)),
     'utf8'
 );
+const project = readDoc('openspec/project.md');
+const readme = readDoc('README.md');
+const specsReadme = readDoc('openspec/specs/README.md');
 
 test('openspec/project.md の保存先は実装どおり localStorage', () => {
     assert.ok(
@@ -40,5 +43,25 @@ test('openspec/project.md の開始資金が gameState.gold と一致する', ()
         Number(match[1].replace(/,/g, '')),
         gameState.gold,
         '開始資金は src/core/game-state.js の gameState.gold に合わせること'
+    );
+});
+
+test('README.md の開始資金が gameState.gold と一致する', () => {
+    const match = readme.match(/初期資金は([\d,]+)ゴールド/);
+    assert.ok(match, 'README.md に初期資金の行が見つからない');
+    assert.strictEqual(
+        Number(match[1].replace(/,/g, '')),
+        gameState.gold,
+        'README.md の開始資金は src/core/game-state.js の gameState.gold に合わせること'
+    );
+});
+
+test('openspec/specs/README.md の開始資金が gameState.gold と一致する', () => {
+    const match = specsReadme.match(/初期状態[^\n]*?([\d,]+)G/);
+    assert.ok(match, 'openspec/specs/README.md に初期状態の行が見つからない');
+    assert.strictEqual(
+        Number(match[1].replace(/,/g, '')),
+        gameState.gold,
+        'openspec/specs/README.md の開始資金は src/core/game-state.js の gameState.gold に合わせること'
     );
 });

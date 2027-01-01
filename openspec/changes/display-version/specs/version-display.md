@@ -25,11 +25,12 @@ Display the application version from `package.json` on the game screen header.
 ### Non-Functional Requirements
 
 1. **Performance**
-   - No runtime network requests to fetch version
-   - Version should be available immediately on page load
+   - No external network requests to fetch the version
+   - `package.json` is imported as a local JSON module, so the browser fetches it from the same origin as part of the module graph
+   - Version should be available as soon as the module graph loads
 
 2. **Maintainability**
-   - Version should be defined in a single source file
+   - Version should come from a single source (`package.json`)
    - Easy to update when releasing new versions
 
 ## Technical Design
@@ -37,8 +38,9 @@ Display the application version from `package.json` on the game screen header.
 ### New File: `src/core/version.js`
 
 ```javascript
-// Version information - keep in sync with package.json
-export const VERSION = '1.0.0';
+import pkg from '../../package.json' with { type: 'json' };
+
+export const VERSION = pkg.version;
 ```
 
 ### Modify: `index.html`
@@ -93,7 +95,7 @@ Add styling for version display:
 
 ### TC-2: Version format is correct
 
-**Given**: Version in version.js is "1.0.0"
+**Given**: Version in package.json is "1.0.0"
 **When**: Displayed on screen
 **Then**: Shows "v1.0.0" (with 'v' prefix)
 
@@ -106,6 +108,6 @@ Add styling for version display:
 ## Acceptance Criteria
 
 - [ ] Version displays correctly in header
-- [ ] Version matches value in `src/core/version.js`
+- [ ] Version matches `package.json` `version` through `src/core/version.js`
 - [ ] Styling does not interfere with existing header elements
 - [ ] No console errors related to version display
