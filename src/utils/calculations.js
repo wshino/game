@@ -2,17 +2,14 @@ import { gameState } from '../core/game-state.js';
 import { ports, goods, portPrices, portDistances } from '../core/constants.js';
 import { getDisasterPriceMultiplier } from '../services/disaster-service.js';
 
-// Get current port name
 export function getCurrentPortName() {
     return ports[gameState.currentPort].name;
 }
 
-// Get current cargo used
 export function getCargoUsed() {
     return Object.values(gameState.inventory).reduce((sum, qty) => sum + qty, 0);
 }
 
-// Get available cargo space
 export function getCargoSpace() {
     return gameState.ship.capacity - getCargoUsed();
 }

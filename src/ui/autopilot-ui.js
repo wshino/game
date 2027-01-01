@@ -3,7 +3,6 @@ import { ports } from '../core/constants.js';
 import { addLog } from '../utils/logger.js';
 import { startAutopilot, stopAutopilot, checkAutopilotTimeout } from '../services/autopilot-service.js';
 
-// Show autopilot report modal
 export function showAutopilotReport(report) {
     const modal = document.createElement('div');
     modal.className = 'voyage-modal';
@@ -76,7 +75,6 @@ export function showAutopilotReport(report) {
     addLog(`📊 オートパイロット完了！利益: ${profitSign}${report.profit}G`);
 }
 
-// Close autopilot report
 export function closeAutopilotReport() {
     const modal = document.querySelector('.voyage-modal');
     if (modal) {
@@ -84,7 +82,6 @@ export function closeAutopilotReport() {
     }
 }
 
-// Update autopilot UI
 export function updateAutopilotUI() {
     const toggleBtn = document.getElementById('autopilot-toggle');
     const timerSpan = document.getElementById('autopilot-timer');
@@ -150,7 +147,6 @@ export function updateAutopilotUI() {
     }
 }
 
-// Toggle autopilot
 export function toggleAutopilot() {
     if (gameState.autopilotActive) {
         stopAutopilot();
