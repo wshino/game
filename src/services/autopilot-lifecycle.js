@@ -9,7 +9,6 @@ import { ui } from './ui-callbacks.js';
 // Timer for periodic UI updates
 let autopilotTimerId = null;
 
-// Get remaining autopilot time
 export function getRemainingAutopilotTime() {
     if (!gameState.autopilotActive) {
         return { remainingMinutes: 0, remainingGameDays: 0 };
@@ -48,7 +47,6 @@ export function checkAutopilotTimeout() {
     return false;
 }
 
-// Start autopilot mode
 export function startAutopilot(durationHours) {
     if (gameState.isVoyaging) {
         addLog('❌ 航海中はオートパイロットを開始できません');
@@ -88,7 +86,6 @@ export function startAutopilot(durationHours) {
     runAutopilotCycle(checkAutopilotTimeout, executorWithDeps);
 }
 
-// Stop autopilot mode
 export function stopAutopilot(isAutoStop = false) {
     if (!gameState.autopilotActive) {
         return;

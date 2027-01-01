@@ -14,7 +14,6 @@ import {
     executeAutopilotDecision
 } from './autopilot-service.js';
 
-// Save game to localStorage
 export function saveGame() {
     try {
         const saveData = {
@@ -39,7 +38,6 @@ export function saveGameDebounced() {
     }, 500);
 }
 
-// Load game from localStorage
 export function loadGame() {
     try {
         const saved = localStorage.getItem('daikokaiGameSave');

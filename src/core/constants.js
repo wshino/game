@@ -199,7 +199,6 @@ export const portPrices = {
     nagasaki: { wine: 1.8, cloth: 1.5, spices: 1.3, silk: 0.7, gold_ore: 1.5, porcelain: 0.8, tea: 0.7, silver: 0.6, food: 1.3, water: 1.2 }
 };
 
-// Ship upgrades
 export const shipUpgrades = [
     {
         name: 'カラベル船',
@@ -245,13 +244,11 @@ export const shipUpgrades = [
 
 // Get sea route between two ports (with waypoints to avoid land)
 export function getSeaRoute(fromPortId, toPortId) {
-    // Direct route key
     const routeKey = `${fromPortId}-${toPortId}`;
     if (seaRoutes[routeKey]) {
         return seaRoutes[routeKey];
     }
 
-    // Reverse route key
     const reverseRouteKey = `${toPortId}-${fromPortId}`;
     if (seaRoutes[reverseRouteKey]) {
         return [...seaRoutes[reverseRouteKey]].reverse();
@@ -320,7 +317,6 @@ export const REPUTATION_LEVELS = [
     { level: 4, name: '支配者', minInvestment: 100000 }
 ];
 
-// Random Events during voyage
 export const RANDOM_EVENTS = {
     // 海賊遭遇
     pirate: {

@@ -1,4 +1,3 @@
-// Game State
 export const gameState = {
     gold: 1100,
     currentPort: 'lisbon',
